@@ -2,6 +2,16 @@
     import type { PageData } from './$types';
 
     import { onMount } from 'svelte';
+
+    import DC1 from '$lib/assets/Dc1.svg'
+    import DC2 from '$lib/assets/Dc2.svg'
+    import DC3 from '$lib/assets/Dc3.svg'
+    import DC4 from '$lib/assets/Dc4.svg'
+    import DC5 from '$lib/assets/Dc5.svg'
+    import DC6 from '$lib/assets/Dc6.svg'
+    import DC7 from '$lib/assets/Dc7.svg'
+    import DC8 from '$lib/assets/Dc8.svg'
+    import DC9 from '$lib/assets/Dc9.svg'
     
     // Mock data for car types
     const carTypes = [
@@ -27,7 +37,7 @@
         id: 1,
         name: 'Koenigsegg',
         type: 'Sport',
-        image: '/cars/koenigsegg.png',
+        image: DC1,
         favorite: true,
         manual: true,
         people: 2,
@@ -38,7 +48,7 @@
         id: 2,
         name: 'Nissan GT-R',
         type: 'Sport',
-        image: '/cars/nissan-gtr.png',
+        image: DC2,
         favorite: false,
         manual: false,
         people: 2,
@@ -49,7 +59,7 @@
         id: 3,
         name: 'Rolls-Royce',
         type: 'Sedan',
-        image: '/cars/rolls-royce.png',
+        image: DC3,
         favorite: false,
         manual: false,
         people: 4,
@@ -60,7 +70,7 @@
         id: 4,
         name: 'All New Rush',
         type: 'SUV',
-        image: '/cars/rush.png',
+        image: DC4,
         favorite: false,
         manual: true,
         people: 6,
@@ -71,7 +81,7 @@
         id: 5,
         name: 'CR-V',
         type: 'SUV',
-        image: '/cars/cr-v.png',
+        image: DC5,
         favorite: true,
         manual: false,
         people: 6,
@@ -82,7 +92,7 @@
         id: 6,
         name: 'All New Terios',
         type: 'SUV',
-        image: '/cars/terios.png',
+        image: DC6,
         favorite: false,
         manual: false,
         people: 6,
@@ -93,7 +103,7 @@
         id: 7,
         name: 'MG ZX Exclusive',
         type: 'Hatchback',
-        image: '/cars/mg-zx-exclusive.png',
+        image: DC7,
         favorite: false,
         manual: false,
         people: 4,
@@ -104,7 +114,7 @@
         id: 8,
         name: 'New MG ZS',
         type: 'SUV',
-        image: '/cars/mg-zs.png',
+        image: DC8,
         favorite: false,
         manual: false,
         people: 6,
@@ -115,7 +125,7 @@
         id: 9,
         name: 'MG ZX Excite',
         type: 'Hatchback',
-        image: '/cars/mg-zx-excite.png',
+        image: DC9,
         favorite: true,
         manual: false,
         people: 4,
@@ -161,11 +171,11 @@
 let { data }: { data: PageData } = $props();
 </script>
   
-  <div class="min-h-screen bg-gray-50 pb-8">
-    <div class="container mx-auto px-4 py-6">
+  <div class=" bg-gray-50 pb-8">
+    <div class="container max-w-8xl mx-auto px-4 py-6">
       <!-- Filter Section -->
       <div class="mb-6 md:flex md:items-start md:space-x-4 {isMobile ? 'hidden' : ''}">
-        <div class="w-full  md:w-1/4 bg-white rounded-lg p-4 shadow-sm">
+        <div class="w-full md:hidden bg-white rounded-lg p-4 shadow-sm">
           <h2 class="text-lg font-semibold mb-4">TYPE</h2>
           <div class="space-y-2">
             {#each carTypes as { type, count }}
