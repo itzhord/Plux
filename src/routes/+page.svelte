@@ -28,7 +28,7 @@
   
   <main class="bg-gray-50 ">
     <!-- Header -->
-    <header class="bg-white py-4 px-4 md:px-6 shadow-sm flex items-center justify-between">
+    <!-- <header class="bg-white py-4 px-4 md:px-6 shadow-sm flex items-center justify-between">
       <div class="text-blue-600 font-bold text-xl md:text-2xl">Pait</div>
       
       <div class="relative flex-grow mx-4 max-w-md hidden md:block">
@@ -66,9 +66,9 @@
         </div>
       </div>
     </header>
-    
+     -->
     <!-- Mobile Search Bar -->
-    <div class="md:hidden p-4">
+    <!-- <div class="md:hidden p-4">
       <div class="relative">
         <input 
           type="text" 
@@ -83,7 +83,7 @@
         </div>
       </div>
     </div>
-    
+     -->
     <!-- Content -->
     <div class="container mx-auto p-4 mt-5">
       <!-- Car Cards -->
@@ -268,4 +268,4 @@
 
     <CarListing />
   </main>
-  <Footer />
+ 
