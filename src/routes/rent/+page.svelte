@@ -355,9 +355,9 @@ let { data }: { data: PageData } = $props();
                     {/if}
                   </div>
                   
-                  <button class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
+                  <a href="/rent/rentnow" class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
                     Rent Now
-                  </button>
+                  </a >
                 </div>
               </div>
             {/each}
