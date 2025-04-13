@@ -6,6 +6,9 @@
 	import { SIDEBAR_WIDTH_MOBILE } from "./constants.js";
 	import { useSidebar } from "./context.svelte.js";
 
+	// Add a tablet width constant
+	const SIDEBAR_WIDTH_TABLET = "210px"; // Adjust this value as needed
+
 	let {
 		ref = $bindable(null),
 		side = "left",
@@ -21,12 +24,21 @@
 	} = $props();
 
 	const sidebar = useSidebar();
+	
+	// Add a function to determine the sidebar width based on screen size
+	function getSidebarWidth() {
+		if (sidebar.isMobile) return SIDEBAR_WIDTH_MOBILE;
+		if (sidebar.isTablet) return SIDEBAR_WIDTH_TABLET;
+		return "var(--sidebar-width)";
+	}
 </script>
 
 {#if collapsible === "none"}
 	<div
 		class={cn(
 			"bg-sidebar text-sidebar-foreground flex h-full w-[var(--sidebar-width)] flex-col",
+			"md:w-[240px]", // Tablet width
+			"lg:w-[var(--sidebar-width)]", // Desktop width
 			className
 		)}
 		bind:this={ref}
@@ -63,7 +75,9 @@
 		<!-- This is what handles the sidebar gap on desktop -->
 		<div
 			class={cn(
-				"relative h-svh w-[var(--sidebar-width)] bg-transparent transition-[width] duration-200 ease-linear",
+				"relative h-svh transition-[width] duration-200 ease-linear bg-transparent",
+				// Different widths based on screen size
+				"w-[210px] lg:w-[var(--sidebar-width)]",
 				"group-data-[collapsible=offcanvas]:w-0",
 				"group-data-[side=right]:rotate-180",
 				variant === "floating" || variant === "inset"
@@ -73,7 +87,9 @@
 		></div>
 		<div
 			class={cn(
-				"fixed inset-y-0 z-10 hidden h-svh w-[var(--sidebar-width)] transition-[left,right,width] duration-200 ease-linear md:flex",
+				"fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] duration-200 ease-linear md:flex",
+				// Change width for tablet view
+				"md:w-[240px] lg:w-[var(--sidebar-width)]",
 				side === "left"
 					? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
 					: "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
