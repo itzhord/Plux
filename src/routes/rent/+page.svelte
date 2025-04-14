@@ -172,6 +172,11 @@
 let { data }: { data: PageData } = $props();
 </script>
 
+<svelte:head>
+  <title>Rent</title>
+  <meta name="description" content="Car rental checkout page" />
+</svelte:head>
+
 <main class="bg-gray-50 pb-8">
   <div class="max-w-[1440px] mx-auto">
     <section class="container px-4 py-6">

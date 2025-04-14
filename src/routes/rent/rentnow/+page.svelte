@@ -68,6 +68,11 @@
     let { data }: { data: PageData } = $props();
 </script>
 
+<svelte:head>
+  <title>Rentnow</title>
+  <meta name="description" content="Car rental checkout page" />
+</svelte:head>
+
 <main class="bg-gray-100 py-8  ">
     <!-- Add a container div with centering classes -->
     <div class=" p-4 md:p-6 rounded-lg  w-full lg:px-8 lg:max-w-[70vw] mx-auto">
