@@ -24,7 +24,7 @@
  
     <!-- Header -->
     <nav class="bg-white py-4 lg:px-[10rem] md:px-6 shadow-sm flex items-center justify-between">
-      <div class="text-blue-600 font-bold text-xl md:text-2xl">Pait</div>
+      <div class="text-blue-600 font-bold text-xl md:text-2xl"><a href="/">Pait</a></div>
       
       <div class="relative flex-grow mx-4 max-w-md hidden md:block">
         <input 
@@ -73,7 +73,7 @@
           </svg>
         </button>
         <div class="h-8 w-8 bg-gray-300 rounded-full overflow-hidden">
-          <img src="/api/placeholder/32/32" alt="User profile" class="w-full h-full object-cover" />
+          <img src="/api/placeholder/32/32" alt="PaitUser profile" class="w-full h-full object-cover" />
         </div>
       </div>
     </nav>

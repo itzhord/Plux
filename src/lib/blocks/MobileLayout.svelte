@@ -1,21 +1,22 @@
-// src/lib/layout/MobileLayout.svelte
 <script>
   import { slide } from 'svelte/transition';
   
-  export let carModel;
-  export let subtotal;
-  export let tax;
-  export let totalPrice;
-  export let reviewCount;
-  export let rating;
+  let {
+    carModel,
+    subtotal,
+    tax,
+    totalPrice,
+    reviewCount,
+    rating
+  } = $props();
   
-  let showSummary = false;
+  let showSummary = $state(false);
 </script>
 
 <div class="mb-6">
   <button 
     class="w-full bg-gray-100 rounded-md p-3 flex justify-between items-center"
-    on:click={() => showSummary = !showSummary}
+    onclick={() => showSummary = !showSummary}
   >
     <span class="font-medium">Rental Summary</span>
     <svg 
