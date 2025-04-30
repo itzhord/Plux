@@ -1,6 +1,10 @@
 <script lang="ts">
-  import { popularCars, recommendedCars, toggleFavorite, totalCarCount } from '$lib/carStore.svelte';
-  import { Fuel, ShipWheel, Users } from '@lucide/svelte';
+  import {  initialMgCars, initialPopularCars, initialRecommendedCars, toggleFavorite, totalCarCount, type Car  } from '$lib/carStore.svelte';
+    import { Fuel, ShipWheel, Users } from '@lucide/svelte';
+
+    let popularCars = $state<Car[]>(initialPopularCars);
+    let recommendedCars = $state<Car[]>(initialRecommendedCars);
+    let mgCars = $state<Car[]>(initialMgCars);  
 </script>
 
 <div class="px-4 py-6 lg:px-8 lg:max-w-[70vw] mx-auto">
@@ -18,7 +22,7 @@
             <button 
               class="text-red-500 hover:text-red-600 focus:outline-none" 
               aria-label="Add to favorites"
-              on:click={() => toggleFavorite(car.id)}
+              onclick={() => toggleFavorite(car.id)}
             >
               {#if car.favorited}
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -87,7 +91,7 @@
             <button 
               class="text-red-500 hover:text-red-600 focus:outline-none" 
               aria-label="Add to favorites"
-              on:click={() => toggleFavorite(car.id)}
+              onclick={() => toggleFavorite(car.id)}
             >
               {#if car.favorited}
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">

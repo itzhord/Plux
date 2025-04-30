@@ -73,7 +73,7 @@
           </svg>
         </button>
         <div class="h-8 w-8 bg-gray-300 rounded-full overflow-hidden">
-          <img src="/api/placeholder/32/32" alt="PaitUser profile" class="w-full h-full object-cover" />
+          <img src="#" alt="PaitUser profile" class="w-full h-full object-cover" />
         </div>
       </div>
     </nav>

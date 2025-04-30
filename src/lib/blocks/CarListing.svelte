@@ -1,6 +1,10 @@
 <script lang="ts">
-    import { popularCars, recommendedCars, mgCars, toggleFavorite, totalCarCount } from '$lib/carStore.svelte';
+    import {  initialMgCars, initialPopularCars, initialRecommendedCars, toggleFavorite, totalCarCount, type Car  } from '$lib/carStore.svelte';
     import { Fuel, ShipWheel, Users } from '@lucide/svelte';
+
+    let popularCars = $state<Car[]>(initialPopularCars);
+    let recommendedCars = $state<Car[]>(initialRecommendedCars);
+    let mgCars = $state<Car[]>(initialMgCars);  
     
     function handleToggleFavorite(carId: number) {
       toggleFavorite(carId);

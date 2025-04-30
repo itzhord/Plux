@@ -58,7 +58,7 @@ export interface Car {
 }
 
 // Initial car data - Combined and updated with reviews
-const initialPopularCars: Car[] = [
+export const initialPopularCars: Car[] = [
   {
     id: 1,
     name: "Koenigsegg",
@@ -209,7 +209,7 @@ const initialPopularCars: Car[] = [
   }
 ];
 
-const initialRecommendedCars: Car[] = [
+export const initialRecommendedCars: Car[] = [
   {
     id: 5,
     name: "All-New Rush",
@@ -360,7 +360,7 @@ const initialRecommendedCars: Car[] = [
   }
 ];
 
-const initialMgCars: Car[] = [
+export const initialMgCars: Car[] = [
   {
     id: 9,
     name: "MG ZX Exclusive",
@@ -846,9 +846,9 @@ const initialMgCars: Car[] = [
 ];
 
 // Create the stores
-export let popularCars = $state<Car[]>(initialPopularCars);
-export let recommendedCars = $state<Car[]>(initialRecommendedCars);
-export let mgCars = $state<Car[]>(initialMgCars);
+ let popularCars = $state<Car[]>(initialPopularCars);
+ let recommendedCars = $state<Car[]>(initialRecommendedCars);
+ let mgCars = $state<Car[]>(initialMgCars);
 
 
 // Derived store for all cars
