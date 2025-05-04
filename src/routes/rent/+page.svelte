@@ -184,127 +184,7 @@ let { data }: { data: PageData } = $props();
       <section class="mb-6 md:flex md:items-start md:space-x-4 md:justify-center {isMobile ? 'hidden' : ''}">
         <!-- Main Content Area -->
         <div class="w-full md:w-full lg:w-4/5 max-w-6xl mx-auto">
-          <!-- Booking Form -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 relative">
-            <!-- Pick-up Form -->
-            <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
-              <div class="flex items-center mb-6">
-                <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
-                  <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
-                </div>
-                <span class="ml-2 text-sm font-medium">Pick - Up</span>
-              </div>
-              
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="mb-2">
-                  <label class="block text-sm text-gray-500 mb-2">Locations</label>
-                  <div class="relative">
-                    <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                      <option>Select your city</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="mb-2">
-                  <label class="block text-sm text-gray-500 mb-2">Date</label>
-                  <div class="relative">
-                    <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                      <option>Select your date</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="mb-2">
-                  <label class="block text-sm text-gray-500 mb-2">Time</label>
-                  <div class="relative">
-                    <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                      <option>Select your time</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Swap Button with responsive positioning -->
-            {#if screenWidth >= 768}
-              <div class="absolute left-1/2 md:left-1/2 lg:left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
-                <button class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg shadow-md">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                  </svg>
-                </button>
-              </div>
-            {/if}
-            
-            <!-- Drop-off Form -->
-            <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
-              <div class="flex items-center mb-6">
-                <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
-                  <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
-                </div>
-                <span class="ml-2 text-sm font-medium">Drop - Off</span>
-              </div>
-              
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="mb-2">
-                  <label class="block text-sm text-gray-500 mb-2">Locations</label>
-                  <div class="relative">
-                    <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                      <option>Select your city</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="mb-2">
-                  <label class="block text-sm text-gray-500 mb-2">Date</label>
-                  <div class="relative">
-                    <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                      <option>Select your date</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-                
-                <div class="mb-2">
-                  <label class="block text-sm text-gray-500 mb-2">Time</label>
-                  <div class="relative">
-                    <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                      <option>Select your time</option>
-                    </select>
-                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+         
 
           <!-- Car Grid -->
           <div class="{isMobile ? 'hidden' : 'grid'} grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mt-6">
@@ -360,7 +240,7 @@ let { data }: { data: PageData } = $props();
                     {/if}
                   </div>
                   
-                  <a href="/rent/rentnow" class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
+                  <a href="/rentnow/{car.id}" class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
                     Rent Now
                   </a >
                 </div>

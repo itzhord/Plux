@@ -4,6 +4,7 @@
   import Avatar1 from '$lib/assets/profile1.svg';
   import Avatar2 from '$lib/assets/profile2.svg';
   import Cars from '$lib/blocks/Cars.svelte';
+  import * as Breadcrumb from "$lib/components/ui/breadcrumb/index.js"
 
   let carId = $derived(parseInt(page.params.id, 10));
   let car = $derived(
@@ -22,11 +23,9 @@
       empty: Array(emptyStars).fill('☆')
     };
   }
+  let screenWidth = 1024; // Default to desktop view
 
-  console.log('URL ID:', page.params.id);
-  console.log('Parsed carId:', carId);
-  console.log('All Cars:', allCars);
-  console.log('Selected Car:', car);
+ 
 </script>
 
 <svelte:head>
@@ -34,7 +33,26 @@
   <meta name="description" content="Rent the {car?.name || 'car'}" />
 </svelte:head>
 
+
+
 <main class="bg-gray-100 py-8">
+  <div class="container max-w-[70vw] mx-auto flex justify-center">
+    <Breadcrumb.Root>
+      <Breadcrumb.List>
+       <Breadcrumb.Item>
+        <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
+       </Breadcrumb.Item>
+       <Breadcrumb.Separator />
+       <Breadcrumb.Item>
+        <Breadcrumb.Link href="/rent">Rent</Breadcrumb.Link>
+       </Breadcrumb.Item>
+       <Breadcrumb.Separator />
+       <Breadcrumb.Item>
+        <Breadcrumb.Page>Car</Breadcrumb.Page>
+       </Breadcrumb.Item>
+      </Breadcrumb.List>
+     </Breadcrumb.Root>
+  </div>
   <div class="p-4 md:p-6 rounded-lg w-full lg:px-8 lg:max-w-[70vw] mx-auto">
     {#if car}
       <div class="flex flex-col md:flex-row gap-6">
@@ -113,6 +131,127 @@
               <button class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg">
                 Rent Now
               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+       <!-- Booking Form -->
+       <div class="grid grid-cols-1 mt-7 md:grid-cols-2 gap-4 md:gap-5 relative">
+        <!-- Pick-up Form -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
+          <div class="flex items-center mb-6">
+            <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
+              <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+            </div>
+            <span class="ml-2 text-sm font-medium">Pick - Up</span>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="mb-2">
+              <label class="block text-sm text-gray-500 mb-2">Locations</label>
+              <div class="relative">
+                <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
+                  <option>Select your city</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-2">
+              <label class="block text-sm text-gray-500 mb-2">Date</label>
+              <div class="relative">
+                <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
+                  <option>Select your date</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-2">
+              <label class="block text-sm text-gray-500 mb-2">Time</label>
+              <div class="relative">
+                <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
+                  <option>Select your time</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Swap Button with responsive positioning -->
+        {#if screenWidth >= 768}
+          <div class="absolute left-1/2 md:left-1/2 lg:left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+            <button class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg shadow-md">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+            </button>
+          </div>
+        {/if}
+        
+        <!-- Drop-off Form -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
+          <div class="flex items-center mb-6">
+            <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
+              <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+            </div>
+            <span class="ml-2 text-sm font-medium">Drop - Off</span>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="mb-2">
+              <label class="block text-sm text-gray-500 mb-2">Locations</label>
+              <div class="relative">
+                <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
+                  <option>Select your city</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-2">
+              <label class="block text-sm text-gray-500 mb-2">Date</label>
+              <div class="relative">
+                <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
+                  <option>Select your date</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-2">
+              <label class="block text-sm text-gray-500 mb-2">Time</label>
+              <div class="relative">
+                <select class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
+                  <option>Select your time</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
         </div>

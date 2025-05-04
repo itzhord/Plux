@@ -6,7 +6,7 @@
   </script>
     
   <Sidebar.Provider class="relative z-0  h-full">
-    <div class="h-full">
+    <div class="h-full bg-white">
       <AppSidebar />
     </div>
     <main class="flex-grow">
