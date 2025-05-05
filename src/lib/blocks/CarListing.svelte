@@ -222,6 +222,6 @@
         Show more car
       </a>
       
-      <div class="text-xs text-gray-400 ml-2">{totalCarCount} Car</div>
+    
     </div>
   </div>
