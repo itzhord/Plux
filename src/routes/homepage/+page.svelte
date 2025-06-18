@@ -8,11 +8,13 @@
   import Audi from '$lib/assets/Audi.png';
   import BMW from '$lib/assets/BMW.png';
   import Lamborghini from '$lib/assets/Lambo.png';
+  import Smarphone from '$lib/assets/smartphone.png'
+  import GooglePlay from '$lib/assets/google.png';
+  import AppStore from '$lib/assets/apple.png';
 
   let isOpen = false;
   let location = '';
-  let pickUpDate = '';
-  let returnDate = '';
+  let email = '';
 
   function toggleSearch() {
     isOpen = !isOpen;
@@ -189,34 +191,43 @@
   <a href="/rents" class="mt-6 text-blue-500 hover:underline flex items-center">Show all vehicles →</a>
 </section>
 
-<section class="min-h-screen flex flex-col items-center justify-center bg-purple-800 text-white p-6">
-  <h2 class="text-3xl font-bold mb-6">Facts In Numbers</h2>
-  <p class="text-center mb-8">Amet has no class. Facilisis ipsum at velit cursus. Ut etiam ut amet, consectetur interdum at semper.</p>
-  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 w-full max-w-5xl">
-    <div class="bg-yellow-400 text-purple-800 p-4 rounded-lg text-center">
-      <h3 class="text-2xl font-bold">540+</h3>
-      <p>Cars</p>
+
+<section class=" flex flex-row items-center justify-center  bg-gray-300 p-4 md:space-x-[5rem] lg:space-x-[10rem]">
+  <section class="mt-10">
+  <h2 class="text-4xl font-bold text-black mb-4">Download mobile app</h2>
+  <p class=" text-gray-600 mb-8 max-w-md">
+    Experience the convenience of car rentals at your fingertips with our mobile app. Book, manage, and explore rental options anytime, anywhere.
+  </p>
+   <div class="flex space-x-4">
+      <a href="#" class="flex items-center">
+        <img src={GooglePlay} alt="App Store" class="size-32">
+      </a>
+      <a href="#" class="flex items-center">
+        <img src={AppStore} alt="Google Play" class="w-32 h-15">
+      </a>
     </div>
-    <div class="bg-yellow-400 text-purple-800 p-4 rounded-lg text-center">
-      <h3 class="text-2xl font-bold">20k+</h3>
-      <p>Customers</p>
-    </div>
-    <div class="bg-yellow-400 text-purple-800 p-4 rounded-lg text-center">
-      <h3 class="text-2xl font-bold">25+</h3>
-      <p>Years</p>
-    </div>
-    <div class="bg-yellow-400 text-purple-800 p-4 rounded-lg text-center">
-      <h3 class="text-2xl font-bold">20m+</h3>
-      <p>Views</p>
+  </section>
+  <div class="flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-6">
+
+    <div class="flex-shrink-0">
+      <img src={Smarphone} alt="Phones" class="w-32 h-64 object-contain">
     </div>
   </div>
 </section>
 
-<section class="min-h-screen flex flex-col items-center justify-center bg-gray-100 p-6">
-  <h2 class="text-3xl font-bold text-gray-800 mb-6">Download mobile app</h2>
-  <p class="text-center mb-8 text-gray-600">Imperdiet etiam vitae urna. Ut etiam ut amet, consectetur interdum at semper.</p>
-  <div class="flex space-x-6">
-    <img src="https://via.placeholder.com/100x200" alt="App Store" class="w-24 h-48 object-cover">
-    <img src="https://via.placeholder.com/100x200" alt="Google Play" class="w-24 h-48 object-cover">
+
+<section class="min-h-[200px] my-10 flex items-center justify-center bg-black text-white p-4 rounded-lg shadow-lg mx-auto w-[70vw]">
+  <div class="text-center space-y-4">
+    <h2 class="text-4xl font-bold mb-2">Enjoy every mile with comfort.</h2>
+    <p class="text-gray-200 mb-6">Our cars offer the best comfort you can get for a rented car, making every journey worth it</p>
+    <div class="flex justify-center items-center space-x-4">
+      <input
+        type="email"
+        bind:value={email}
+        placeholder="Email"
+        class="p-2 rounded-lg border border-gray-300 text-black w-1/3 min-w-[200px] focus:outline-none"
+      />
+      <button class="bg-yellow-500 text-white p-2 rounded-lg hover:bg-yellow-600">Subscribe</button>
+    </div>
   </div>
 </section>
