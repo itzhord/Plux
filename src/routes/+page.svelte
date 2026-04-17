@@ -1,150 +1,335 @@
-<!-- src/routes/+page.svelte -->
-<script>
-    import { onMount } from 'svelte';
-    
-    // cars for landing page
-    import Car1 from '$lib/assets/car1.svg';
-    import Car2 from '$lib/assets/car2.svg';
-	  import CarListing from '$lib/blocks/CarListing.svelte';
-	
-    
-    let screenWidth = 1024; // Default to desktop view
-    let searchQuery = '';
-    
-    onMount(() => {
-      // Update screen width on resize
-      const handleResize = () => {
-        screenWidth = window.innerWidth;
-      };
-      
-      window.addEventListener('resize', handleResize);
-      handleResize(); // Initial check
-      
-      return () => {
-        window.removeEventListener('resize', handleResize);
-      };
-    });
-  </script>
-  
-  <main class="bg-gray-50 ">
-    <!-- Header -->
-    <!-- <header class="bg-white py-4 px-4 md:px-6 shadow-sm flex items-center justify-between">
-      <div class="text-blue-600 font-bold text-xl md:text-2xl">Pait</div>
-      
-      <div class="relative flex-grow mx-4 max-w-md hidden md:block">
-        <input 
-          type="text" 
-          bind:value={searchQuery}
-          placeholder="Search something here"
-          class="w-full py-2 px-4 pr-10 rounded-full border border-gray-200 focus:outline-none"
-        />
-        <div class="absolute right-3 top-2.5 text-gray-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+<script lang="ts">
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { Input } from '$lib/components/ui/input/index.js';
+  import { allCars } from '$lib/carStore.svelte';
+  import {
+    ArrowRight,
+    CarFront,
+    CheckCircle2,
+    Clock3,
+    MapPin,
+    Search,
+    ShieldCheck,
+    Star,
+    Zap
+  } from '@lucide/svelte';
+
+  const featuredCars = allCars.flat().slice(0, 6);
+
+  const categories = [
+    { name: 'SUV', note: 'Space and comfort' },
+    { name: 'Sedan', note: 'Daily driving' },
+    { name: 'Luxury', note: 'Premium feel' },
+    { name: 'Electric', note: 'Silent & efficient' },
+    { name: 'Sport', note: 'Performance first' },
+    { name: 'Family', note: 'More seats' }
+  ];
+
+  const steps = [
+    {
+      title: 'Search your ride',
+      text: 'Pick a city, airport, date, or delivery point in seconds.'
+    },
+    {
+      title: 'Choose the right car',
+      text: 'Compare ratings, pricing, capacity, and trip-ready details.'
+    },
+    {
+      title: 'Review and pay',
+      text: 'See total pricing, protection, and trip details before checkout.'
+    },
+    {
+      title: 'Collect and drive',
+      text: 'Receive pickup details, handoff instructions, and support.'
+    }
+  ];
+
+  const trustPoints = [
+    'Transparent pricing with no hidden fees',
+    'Flexible changes and support options',
+    'Trip protection and policy clarity',
+    'Fast pickup and delivery-ready booking'
+  ];
+
+  const appHighlights = [
+    'Save favourites and revisit bookings',
+    'Get support for changes and extensions',
+    'Receive booking confirmation instantly'
+  ];
+
+  const stats = [
+    { value: '200+', label: 'vehicles ready to book' },
+    { value: '24/7', label: 'customer support' },
+    { value: '4.9/5', label: 'average renter rating' }
+  ];
+
+  let pickup = '';
+  let dropoff = '';
+  let tripDate = '';
+
+  const formatPrice = (value: number) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+</script>
+
+<svelte:head>
+  <title>Plux · Premium car rentals</title>
+  <meta
+    name="description"
+    content="Book premium cars in minutes with transparent pricing, helpful support, and a modern rental experience."
+  />
+</svelte:head>
+
+<main class="bg-slate-950 text-white">
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,_rgba(59,130,246,0.35),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(14,165,233,0.18),_transparent_30%)]"></div>
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div class="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div class="space-y-8">
+          <span class="inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-1 text-sm text-slate-200">
+            Modern car rental experience
+          </span>
+          <div class="space-y-5">
+            <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+              Premium cars, faster booking, cleaner checkout.
+            </h1>
+            <p class="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+              Plux is being rebuilt into a booking-first rental platform with a modern homepage, stronger trust signals, clear support pages, and a smoother pay flow.
+            </p>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            {#each stats as stat}
+              <div class="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+                <div class="text-2xl font-semibold text-white">{stat.value}</div>
+                <p class="mt-1 text-sm text-slate-300">{stat.label}</p>
+              </div>
+            {/each}
+          </div>
         </div>
-      </div>
-      
-      <div class="flex items-center gap-3">
-        <button class="text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-          </svg>
-        </button>
-        <button class="text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-          </svg>
-        </button>
-        <button class="text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
-        </button>
-        <div class="h-8 w-8 bg-gray-300 rounded-full overflow-hidden">
-          <img src="/api/placeholder/32/32" alt="User profile" class="w-full h-full object-cover" />
-        </div>
-      </div>
-    </header>
-     -->
-    <!-- Mobile Search Bar -->
-    <!-- <div class="md:hidden p-4">
-      <div class="relative">
-        <input 
-          type="text" 
-          bind:value={searchQuery}
-          placeholder="Search something here"
-          class="w-full py-2 px-4 pr-10 rounded-full border border-gray-200 focus:outline-none"
-        />
-        <div class="absolute right-3 top-2.5 text-gray-400">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+
+        <div class="rounded-[2rem] border border-white/10 bg-white/5 p-4 shadow-2xl backdrop-blur-xl">
+          <div class="rounded-[1.5rem] bg-slate-950/90 p-6">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm uppercase tracking-[0.2em] text-slate-400">Quick booking</p>
+                <h2 class="mt-2 text-2xl font-semibold">Find a car in under a minute</h2>
+              </div>
+              <div class="hidden rounded-2xl bg-blue-500/15 p-3 text-blue-300 sm:block">
+                <Search class="h-5 w-5" />
+              </div>
+            </div>
+
+            <form class="mt-6 space-y-4" onsubmit={(event) => event.preventDefault()}>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <Input
+                  bind:value={pickup}
+                  placeholder="Pickup city or airport"
+                  class="border-white/10 bg-white/5 text-white placeholder:text-slate-400"
+                />
+                <Input
+                  bind:value={dropoff}
+                  placeholder="Drop-off city or airport"
+                  class="border-white/10 bg-white/5 text-white placeholder:text-slate-400"
+                />
+              </div>
+              <Input
+                bind:value={tripDate}
+                type="date"
+                class="border-white/10 bg-white/5 text-white placeholder:text-slate-400"
+              />
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <Button href="/rents" class="w-full">
+                  Search cars
+                  <ArrowRight class="h-4 w-4" />
+                </Button>
+                <Button href="/contact" variant="secondary" class="w-full">
+                  Contact support
+                </Button>
+              </div>
+            </form>
+
+            <div class="mt-6 grid gap-3 sm:grid-cols-2">
+              {#each trustPoints as point}
+                <div class="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-200">
+                  <CheckCircle2 class="mt-0.5 h-4 w-4 text-blue-400" />
+                  <span>{point}</span>
+                </div>
+              {/each}
+            </div>
+          </div>
         </div>
       </div>
     </div>
-     -->
-    <!-- Content -->
-    <div class="container mx-auto p-4 mt-5">
-      <!-- Car Cards -->
-      {#if screenWidth >= 768}
-        <!-- Desktop/Tablet View: Two cards side by side -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <!-- Card 1 -->
-          <div class="bg-blue-400 text-white lg:p-8 p-6 rounded-lg">
-            <div class="flex">              
-              <div class="lg:w-1/2 space-y-5">
-                <h2 class="text-3xl font-bold mt-5">The Best Platform <br> for Car Rental</h2>
-                <p class="text-md mb-4">Ease of doing a car rental safely and reliably. Of course at a low price.</p>
-                <button class="bg-blue-600 relative z-10 text-white px-4 py-2 rounded-lg text-lg font-medium">Rental Car</button>
-                <img src={Car1} alt="Silver sports car" class="lg:max-w-xl w-[20rem] lg:ml-[10rem]" />
-              </div>
-              <div class="w-1/2 flex items-center justify-center">
-              </div>
-            </div>
-          </div>
-          
-          <!-- Card 2 -->
-          <div class="bg-blue-500 text-white lg:p-8 p-6 rounded-lg relative overflow-hidden">
-            
+  </section>
 
-            <!-- Background pattern - circular shapes -->
-          <div class="absolute inset-0 opacity-20">
-            <div class="absolute rounded-full bg-blue-600 w-32 h-32 -top-6 -right-6"></div>
-            <div class="absolute rounded-full bg-blue-600 w-40 h-40 bottom-4 -left-12"></div>
-            <div class="absolute rounded-full bg-blue-600 w-24 h-24 top-20 right-20"></div>
-          </div>
-            <div class="flex">
-              <div class="lg:w-1/2 space-y-5">
-                <h2 class="text-3xl font-bold mt-5">Easy way to rent a car <br> at a low price</h2>
-                <p class="text-md mb-4">Providing cheap car rental services  <br> and safe and comfortable facilities.</p>
-                <button class="bg-[#54A6FF] relative z-10 text-white px-4 py-2 rounded-lg text-lg font-medium">Rental Car</button>
-                <img src={Car2} alt="Silver sports car" class="max-w-full relative z-10 lg:ml-[10rem]" />
-              </div>
-              <div class="w-1/2 flex items-center mt-10 justify-center">
-              </div>
-            </div>
-          </div>
+  <section class="bg-slate-50 text-slate-900">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Browse by category</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Built around the way people actually rent.</h2>
         </div>
-      {:else}
-        <!-- Mobile View: Single card -->
-        <div class="bg-blue-500 text-white p-4 rounded-lg mb-4">
-          <div class="flex">
-            <div class="">
-              <h2 class="text-lg font-bold mb-2">The Best Platform for Car Rental</h2>
-              <p class="text-xs mb-4">Ease of doing a car rental safely and reliably. Of course at a low price.</p>
-              <button class="bg-blue-600 text-white px-3 py-1 rounded-lg text-xs font-medium">Rental Car</button>
-              <img src={Car1} alt="White sports car" class="max-w-full mt-4" />
-            </div>
-           
-          </div>
-        </div>
-      {/if}
-      
+        <Button href="/rents" variant="outline">Explore fleet</Button>
+      </div>
 
-     
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {#each categories as category}
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-lg font-semibold text-slate-950">{category.name}</h3>
+                <p class="mt-1 text-sm text-slate-500">{category.note}</p>
+              </div>
+              <div class="rounded-2xl bg-blue-50 p-3 text-blue-600">
+                <CarFront class="h-5 w-5" />
+              </div>
+            </div>
+          </div>
+        {/each}
+      </div>
     </div>
+  </section>
 
-    <CarListing />
-  </main>
+  <section class="bg-white text-slate-900">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Featured inventory</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Top cars ready for the new booking flow.</h2>
+        </div>
+        <Button href="/rentnow/1" variant="outline">Open a car page</Button>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {#each featuredCars as car}
+          <article class="group overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <div class="relative p-6">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-medium uppercase tracking-[0.18em] text-blue-600">{car.type}</p>
+                  <h3 class="mt-2 text-xl font-semibold text-slate-950">{car.name}</h3>
+                </div>
+                <div class="flex items-center gap-1 rounded-full bg-slate-950 px-3 py-1 text-sm font-medium text-white">
+                  <Star class="h-4 w-4 fill-current" />
+                  {car.rating}
+                </div>
+              </div>
+
+              <img
+                src={car.images.main}
+                alt={car.name}
+                class="mt-6 h-40 w-full object-contain transition duration-300 group-hover:scale-105"
+              />
+
+              <div class="mt-6 grid grid-cols-3 gap-3 text-sm text-slate-600">
+                <div class="rounded-2xl bg-white p-3 text-center">
+                  <p class="font-semibold text-slate-950">{car.capacity}</p>
+                  <p class="mt-1 text-xs">Capacity</p>
+                </div>
+                <div class="rounded-2xl bg-white p-3 text-center">
+                  <p class="font-semibold text-slate-950">{car.transmission}</p>
+                  <p class="mt-1 text-xs">Transmission</p>
+                </div>
+                <div class="rounded-2xl bg-white p-3 text-center">
+                  <p class="font-semibold text-slate-950">{car.fuelCapacity}</p>
+                  <p class="mt-1 text-xs">Fuel</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-200 bg-white p-6">
+              <div class="flex items-end justify-between gap-4">
+                <div>
+                  <p class="text-sm text-slate-500">Starting from</p>
+                  <div class="mt-1 flex items-baseline gap-2">
+                    <span class="text-2xl font-semibold text-slate-950">{formatPrice(car.price)}</span>
+                    <span class="text-sm text-slate-500">{car.period}</span>
+                  </div>
+                </div>
+                <Button href={`/rentnow/${car.id}`}>Rent now</Button>
+              </div>
+            </div>
+          </article>
+        {/each}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-slate-50 text-slate-900">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">How it works</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">A clearer booking journey from discovery to checkout.</h2>
+        </div>
+        <p class="max-w-2xl text-slate-600">
+          The revamp focuses on reducing friction at every step: search, compare, select, review, and pay. That means fewer dead ends and a better experience on mobile.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {#each steps as step, index}
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-lg font-semibold text-blue-600">
+              0{index + 1}
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-950">{step.title}</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600">{step.text}</p>
+          </div>
+        {/each}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-slate-950 text-white">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
+      <div class="space-y-5">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-300">Trust and support</p>
+        <h2 class="text-3xl font-semibold tracking-tight">Everything users need to feel safe before they pay.</h2>
+        <p class="max-w-2xl text-slate-300">
+          The new product structure will make insurance, support, pickup guidance, and pricing transparency visible before the user reaches checkout.
+        </p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {#each trustPoints as point}
+            <div class="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-200">
+              <ShieldCheck class="mt-0.5 h-4 w-4 text-blue-300" />
+              <span>{point}</span>
+            </div>
+          {/each}
+        </div>
+      </div>
+
+      <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-3xl bg-white p-5 text-slate-950">
+            <Clock3 class="h-5 w-5 text-blue-600" />
+            <h3 class="mt-4 text-lg font-semibold">Fast booking</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600">A shorter flow, fewer steps, and less confusion.</p>
+          </div>
+          <div class="rounded-3xl bg-white p-5 text-slate-950">
+            <MapPin class="h-5 w-5 text-blue-600" />
+            <h3 class="mt-4 text-lg font-semibold">Pickup ready</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Location-based booking and clear handoff details.</p>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-3xl bg-blue-500/15 p-5 text-slate-100">
+          <div class="flex items-center gap-3 text-blue-300">
+            <Zap class="h-5 w-5" />
+            <p class="text-sm font-semibold uppercase tracking-[0.2em]">App and loyalty</p>
+          </div>
+          <ul class="mt-4 space-y-3 text-sm leading-6 text-slate-200">
+            {#each appHighlights as highlight}
+              <li class="flex items-start gap-3">
+                <CheckCircle2 class="mt-0.5 h-4 w-4 text-blue-300" />
+                <span>{highlight}</span>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
  

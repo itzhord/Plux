@@ -1,292 +1,127 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { BadgeCheck, CarFront, Clock3, ShieldCheck, Star, Users } from '@lucide/svelte';
 
-import { onMount } from 'svelte';
+  const stats = [
+    { value: '20k+', label: 'happy customers' },
+    { value: '540+', label: 'cars in the fleet' },
+    { value: '24/7', label: 'support coverage' },
+    { value: '4.9/5', label: 'renter rating' }
+  ];
 
-let mounted = $state(false);
-let activeAccordion = $state(null);
+  const values = [
+    {
+      title: 'Clarity',
+      text: 'Every step should be understandable at a glance — from search to checkout.'
+    },
+    {
+      title: 'Trust',
+      text: 'Pricing, protection, pickup details, and support should be visible before payment.'
+    },
+    {
+      title: 'Momentum',
+      text: 'The fastest route to a car is the best route. We remove friction wherever possible.'
+    }
+  ];
 
-onMount(() => {
-  mounted = true;
-});
-
-function toggleAccordion(index :any ) {
-  activeAccordion = activeAccordion === index ? null : index;
-}
-
-const stats = [
-  { number: '20k+', label: 'Happy Customers' },
-  { number: '540+', label: 'Count of cars' },
-  { number: '25+', label: 'Years of experience' }
-];
-
-const features = [
-  {
-    title: 'Variety Brands',
-    description: 'Many car brands have been integrated well into our car rental application'
-  },
-  {
-    title: 'Awesome Support',
-    description: 'Best automotive support and supportive service for all our customers'
-  },
-  {
-    title: 'Maximum Freedom',
-    description: 'Many open spaces without traffic jam and crowded people. Full various amazing with fabulous nature'
-  },
-  {
-    title: 'Flexibility On The Go',
-    description: 'Very efficient check and speed as rail efficient. We have 2 branch offices have various car'
-  }
-];
-
-const roadFeatures = [
-  'Many different amazing cars',
-  'Flexible rent duration (daily, weekly, monthly)',
-  'Car maintenance and support 24/7',
-  'Comprehensive Insurance'
-];
-
-const reviews = [
-  {
-    name: 'Emanuel Braja',
-    review: 'In congue neque sit magna habitasse ut sapien tristis. Sed scelerisque. Ante velt tristique facilisis duis nunc magna. In sapien massa...',
-    rating: 5
-  },
-  {
-    name: 'Ryan Graves',
-    review: 'Purus mauris consequent molest. Nisl condimentum rhoncus tortor lorem elit, Finibus vel quis magna adipiscing felis.',
-    rating: 5
-  },
-  {
-    name: 'Peter Watson',
-    review: 'In congue vitae dolor tempus tristique, et mollit pellentesque sociis. Sed semper nunc sodales magna. Nisl nunc quis sit pellentesque nisi.',
-    rating: 5
-  }
-];
-
-const faq = [
-  {
-    question: 'How does it works?',
-    answer: 'Browse to find your perfect vehicle, enjoy full insurance coverage, fuel efficient cars, contactless pick up at all of our locations around the world. Local representatives in over than 200 locations, each eager to help you.'
-  },
-  {
-    question: 'Can I rent a car without a credit card?',
-    answer: 'We require a valid credit card for security purposes. However, we accept debit cards in some locations with additional verification.'
-  },
-  {
-    question: 'What are the requirements for renting a car?',
-    answer: 'You need a valid driver\'s license, be at least 21 years old, and have a credit card in your name for the security deposit.'
-  },
-  {
-    question: 'Does Car Rental allow me to tow with or attach a hitch to the rental vehicle?',
-    answer: 'Towing is not permitted with our rental vehicles for insurance and safety reasons.'
-  },
-  {
-    question: 'Does Car Rental offer coverage protections for purchase with my rental?',
-    answer: 'Yes, we offer various insurance options including collision damage waiver, theft protection, and liability coverage.'
-  }
-];
-
+  const highlights = [
+    'Transparent pricing with no hidden fees',
+    'Flexible trip and pickup options',
+    'High-touch support before and after booking',
+    'A premium mobile-first booking journey'
+  ];
 </script>
 
-<div class="">
+<svelte:head>
+  <title>About Plux</title>
+  <meta name="description" content="Learn about Plux, a modern premium car rental experience built for clarity and speed." />
+</svelte:head>
 
-
-  <!-- Hero Section -->
-  <section class="relative bg-gradient-to-br  py-20">
-    <div class="container mx-auto px-6">
-      <div class="text-center mb-16">
-        <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-4">About Us</h1>
-        <nav class="text-sm text-gray-600">
-          <span>Home</span> / <span class="text-purple-600">About Us</span>
-        </nav>
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
-        <div class={`space-y-8 ${mounted ? 'animate-fade-in-up' : 'opacity-0'}`}>
-          <div>
-            <h2 class="text-4xl font-bold text-gray-900 mb-4">
-              Where every drive feels extraordinary
-            </h2>
-          </div>
-          
-          <div class="space-y-6">
-            {#each features as feature, i}
-              <div class={`${mounted ? 'animate-fade-in-up' : 'opacity-0'}`} style="animation-delay: {i * 100}ms">
-                <h3 class="text-xl font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                <p class="text-gray-600">{feature.description}</p>
-              </div>
-            {/each}
-          </div>
-        </div>
-
-        <div class={`relative ${mounted ? 'animate-fade-in-up' : 'opacity-0'}`} style="animation-delay: 300ms">
-          <div class="relative h-96 bg-gradient-to-br from-purple-400 via-pink-300 to-blue-400 rounded-2xl overflow-hidden">
-            <div class="absolute inset-0 bg-black/20"></div>
-            <div class="absolute inset-0 flex items-center justify-center">
-              <button class="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
-                <div class="w-0 h-0 border-l-[12px] border-l-purple-600 border-y-[8px] border-y-transparent ml-1"></div>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Stats -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-        {#each stats as stat, i}
-          <div class={`${mounted ? 'animate-fade-in-up' : 'opacity-0'}`} style="animation-delay: {i * 150}ms">
-            <div class="text-4xl font-bold text-purple-600 mb-2">{stat.number}</div>
-            <div class="text-gray-600">{stat.label}</div>
-          </div>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- Memories Section -->
-  <section class="py-20 bg-white">
-    <div class="container mx-auto px-6">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <div class={`space-y-6 ${mounted ? 'animate-fade-in-left' : 'opacity-0'}`}>
-          <h2 class="text-3xl font-bold text-gray-900">
-            Unlock unforgettable memories on the road
-          </h2>
-          <p class="text-gray-600">
-            A simple and easy way and manage. Discover how to get awesome perfection heritage of
-            each province or every single places in Indonesia.
+<main class="bg-slate-950 text-white">
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,_rgba(59,130,246,0.28),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(14,165,233,0.18),_transparent_30%)]"></div>
+    <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+      <div class="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div class="space-y-6">
+          <span class="inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-1 text-sm text-slate-200">
+            About Plux
+          </span>
+          <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            Built to make car rental feel calm, premium, and obvious.
+          </h1>
+          <p class="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            Plux is being shaped into a booking-first rental brand with cleaner content, stronger trust signals, and a checkout flow that helps users move forward without hesitation.
           </p>
-          
-          <div class="space-y-4">
-            {#each roadFeatures as feature, i}
-              <div class="flex items-center space-x-3">
-                <div class="w-2 h-2 bg-purple-600 rounded-full"></div>
-                <span class="text-gray-700">{feature}</span>
-              </div>
+
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <Button href="/rents">Browse fleet</Button>
+            <Button href="/contact" variant="secondary">Talk to support</Button>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          {#each stats as stat}
+            <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+              <div class="text-3xl font-semibold text-white">{stat.value}</div>
+              <p class="mt-2 text-sm leading-6 text-slate-300">{stat.label}</p>
+            </div>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-slate-50 text-slate-900">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-3">
+        {#each values as value}
+          <article class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <BadgeCheck class="h-5 w-5" />
+            </div>
+            <h2 class="mt-5 text-xl font-semibold text-slate-950">{value.title}</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-600">{value.text}</p>
+          </article>
+        {/each}
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
+        <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">What users should expect</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">A brand experience that removes doubt.</h2>
+          <ul class="mt-6 space-y-3 text-sm leading-6 text-slate-600">
+            {#each highlights as item}
+              <li class="flex items-start gap-3">
+                <ShieldCheck class="mt-0.5 h-4 w-4 text-blue-600" />
+                <span>{item}</span>
+              </li>
             {/each}
+          </ul>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-[2rem] bg-slate-950 p-6 text-white shadow-lg">
+            <CarFront class="h-5 w-5 text-blue-300" />
+            <h3 class="mt-4 text-lg font-semibold">Curated fleet</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-300">A clean selection of cars organized for faster decisions.</p>
           </div>
-        </div>
-
-        <div class={`relative ${mounted ? 'animate-fade-in-right' : 'opacity-0'}`}>
-          <div class="h-80 bg-gradient-to-br from-blue-400 to-purple-600 rounded-2xl"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- App Download Section -->
-  <section class="py-20 bg-gradient-to-r from-purple-600 to-blue-600">
-    <div class="container mx-auto px-6">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <div class={`relative ${mounted ? 'animate-fade-in-left' : 'opacity-0'}`}>
-          <div class="w-64 h-96 mx-auto">
-            <div class="w-full h-full bg-white rounded-3xl shadow-2xl flex items-center justify-center">
-              <div class="w-56 h-80 bg-gray-100 rounded-2xl"></div>
-            </div>
+          <div class="rounded-[2rem] bg-slate-950 p-6 text-white shadow-lg">
+            <Users class="h-5 w-5 text-blue-300" />
+            <h3 class="mt-4 text-lg font-semibold">Human support</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-300">Fast answers for trip changes, business rentals, and urgent booking help.</p>
           </div>
-        </div>
-
-        <div class={`text-white space-y-6 ${mounted ? 'animate-fade-in-right' : 'opacity-0'}`}>
-          <div class="text-sm opacity-90">Download our app</div>
-          <h2 class="text-3xl font-bold">Download our app</h2>
-          <p class="text-white/90">
-            Use the car booking app to easily find a vehicle for rental that is close in your location. App lets you book vehicle without any delay.
-          </p>
-          
-          <div class="flex space-x-4">
-            <div class="bg-black text-white px-4 py-2 rounded-lg flex items-center space-x-2">
-              <span class="text-xl">🍎</span>
-              <div>
-                <div class="text-xs">Download on the</div>
-                <div class="font-semibold">App Store</div>
-              </div>
-            </div>
-            
-            <div class="bg-black text-white px-4 py-2 rounded-lg flex items-center space-x-2">
-              <span class="text-xl">📱</span>
-              <div>
-                <div class="text-xs">Get it on</div>
-                <div class="font-semibold">Google Play</div>
-              </div>
-            </div>
+          <div class="rounded-[2rem] bg-slate-950 p-6 text-white shadow-lg">
+            <Clock3 class="h-5 w-5 text-blue-300" />
+            <h3 class="mt-4 text-lg font-semibold">Fast checkout</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-300">Shorter steps and clearer booking summaries before payment.</p>
+          </div>
+          <div class="rounded-[2rem] bg-slate-950 p-6 text-white shadow-lg">
+            <Star class="h-5 w-5 text-blue-300" />
+            <h3 class="mt-4 text-lg font-semibold">Premium feel</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-300">Modern spacing, calmer color choices, and higher visual polish.</p>
           </div>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- Reviews Section -->
-  <section class="py-20 bg-gray-50">
-    <div class="container mx-auto px-6">
-      <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">
-        Reviews from our customers
-      </h2>
-      
-      <div class="grid md:grid-cols-3 gap-8">
-        {#each reviews as review, i}
-          <div class={`bg-white p-6 rounded-2xl shadow-sm ${mounted ? 'animate-fade-in-up' : 'opacity-0'}`} style="animation-delay: {i * 200}ms">
-            <div class="text-4xl text-purple-200 mb-4">"</div>
-            <p class="text-gray-600 mb-6">{review.review}</p>
-            
-            <div class="flex items-center space-x-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-400 rounded-full"></div>
-              <div>
-                <div class="font-semibold text-gray-900">{review.name}</div>
-                <div class="flex text-yellow-400">
-                  {'★'.repeat(review.rating)}
-                </div>
-              </div>
-            </div>
-          </div>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ Section -->
-  <section class="py-20 bg-white">
-    <div class="container mx-auto px-6">
-      <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">
-        Top Car Rental Questions
-      </h2>
-      
-      <div class="max-w-3xl mx-auto space-y-4">
-        {#each faq as item, i}
-          <div class={`border border-gray-200 rounded-lg ${mounted ? 'animate-fade-in-up' : 'opacity-0'}`} style="animation-delay: {i * 100}ms">
-            <button 
-              class="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
-              onclick={() => toggleAccordion(i)}
-            >
-              <span class="font-medium text-gray-900">{item.question}</span>
-              <span class="text-gray-400 transform transition-transform {activeAccordion === i ? 'rotate-180' : ''}">
-                ▼
-              </span>
-            </button>
-            
-            {#if activeAccordion === i}
-              <div class="px-6 pb-4 text-gray-600 animate-fade-in">
-                {item.answer}
-              </div>
-            {/if}
-          </div>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Section -->
-  <section class="py-20 bg-gradient-to-r from-purple-600 to-blue-600">
-    <div class="container mx-auto px-6 text-center text-white">
-      <h2 class="text-3xl font-bold mb-4">Looking for a car?</h2>
-      <p class="text-xl mb-2">+537 547-6401</p>
-      <p class="text-white/90 mb-8">
-        Get the right car right now on our car rental platform
-      </p>
-      
-      <button class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
-        Request now
-      </button>
-    </div>
-  </section>
-
- 
-</div>
+</main>

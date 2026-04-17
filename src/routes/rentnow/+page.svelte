@@ -148,7 +148,7 @@
             
             <!-- Price and CTA -->
             <div class="mt-auto p-4">
-              <div class="flex items-end items-center justify-between">
+              <div class="flex justify-between">
                 <div class="">
                   <span class="text-xl md:text-2xl -mt-2 font-bold">{car.price}</span>
                   <span class="text-gray-500">{car.period}</span>

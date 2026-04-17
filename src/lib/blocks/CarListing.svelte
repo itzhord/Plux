@@ -16,7 +16,7 @@
     <div class="mb-8">
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-lg font-medium text-gray-800">Popular Car</h2>
-        <a href="#" class="text-sm text-blue-500">View All</a>
+        <a href="/rents" class="text-sm text-blue-500">View All</a>
       </div>
       
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -24,7 +24,7 @@
           <div class="bg-white rounded-lg shadow overflow-hidden p-4">
             <div class="flex justify-end">
               <button 
-                on:click={() => handleToggleFavorite(car.id)} 
+                onclick={() => handleToggleFavorite(car.id)}
                 class="text-red-500 hover:text-red-600 focus:outline-none" 
                 aria-label="Add to favorites"
               >
@@ -73,7 +73,7 @@
                 <span class="text-xs text-gray-500">/day</span>
               </div>
               
-              <a href="/rentnow/{car.id}" class="bg-blue-500 hover:bg-blue-600 text-white text-xs py-2 px-3 rounded-md">
+              <a href={`/rentnow/${car.id}`} class="bg-blue-500 hover:bg-blue-600 text-white text-xs py-2 px-3 rounded-md">
                 Rent Now
               </a>
             </div>
@@ -93,7 +93,7 @@
           <div class="bg-white rounded-lg shadow overflow-hidden p-4">
             <div class="flex justify-end">
               <button 
-                on:click={() => handleToggleFavorite(car.id)} 
+                onclick={() => handleToggleFavorite(car.id)}
                 class="text-red-500 hover:text-red-600 focus:outline-none" 
                 aria-label="Add to favorites"
               >
@@ -142,7 +142,7 @@
                 <span class="text-xs text-gray-500">/day</span>
               </div>
               
-              <a href="/rentnow/{car.id}" class="bg-blue-500 hover:bg-blue-600 text-white text-xs py-2 px-3 rounded-md">
+              <a href={`/rentnow/${car.id}`} class="bg-blue-500 hover:bg-blue-600 text-white text-xs py-2 px-3 rounded-md">
                 Rent Now
               </a>
             </div>
@@ -158,7 +158,7 @@
           <div class="bg-white rounded-lg shadow overflow-hidden p-4">
             <div class="flex justify-end">
               <button 
-                on:click={() => handleToggleFavorite(car.id)} 
+                onclick={() => handleToggleFavorite(car.id)}
                 class="text-red-500 hover:text-red-600 focus:outline-none" 
                 aria-label="Add to favorites"
               >

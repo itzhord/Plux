@@ -1,18 +1,17 @@
 <script lang="ts">
-    import type { PageData } from './$types';
+  import { onMount } from 'svelte';
 
-    import { onMount } from 'svelte';
+  let { data }: { data: any } = $props();
   
   let windowWidth = 0;
   let isMobile = false;
   
-  // Rental details
-  let carModel = "Nissan GT - R";
-  let subtotal = 80.00;
-  let tax = 0;
-  let totalPrice = 80.00;
-  let reviewCount = "440+";
-  let rating = 4;
+  const carModel = $derived(data.car.name);
+  const subtotal = $derived(data.pricing.baseTotal);
+  const tax = $derived(data.pricing.serviceFee);
+  const totalPrice = $derived(data.pricing.total);
+  const reviewCount = $derived(`${data.car.reviews ?? 0}+`);
+  const rating = $derived(data.car.rating);
   
   // Form data
   let billingInfo = {
@@ -23,15 +22,15 @@
   };
   
   let rentalInfo = {
-    pickupLocation: "",
-    pickupDate: "",
-    pickupTime: "",
-    dropoffLocation: "",
-    dropoffDate: "",
-    dropoffTime: ""
+    pickupLocation: data.booking.pickupLocation,
+    pickupDate: data.booking.pickupDate,
+    pickupTime: data.booking.pickupTime,
+    dropoffLocation: data.booking.dropoffLocation,
+    dropoffDate: data.booking.dropoffDate,
+    dropoffTime: data.booking.dropoffTime
   };
   
-  let paymentMethod = "creditCard";
+  let paymentMethod = $state("creditCard");
   let cardInfo = {
     cardNumber: "",
     cardHolder: "",
@@ -39,8 +38,8 @@
     cvc: ""
   };
   
-  let marketingConsent = false;
-  let termsConsent = false;
+  let marketingConsent = $state(false);
+  let termsConsent = $state(false);
   
   // Handle responsive layout
   onMount(() => {
@@ -63,18 +62,34 @@
       alert("Please agree to our terms and conditions to continue.");
       return;
     }
-    
     // Process rental booking
     console.log("Booking submitted:", { billingInfo, rentalInfo, paymentMethod, cardInfo });
     alert("Your rental has been booked!");
   }
 
-    let { data }: { data: PageData } = $props();
+  let confirmed = $state(false);
+  let bookingReference = $state('');
+  let payerName = $state('');
+  let payerEmail = $state('');
+  let payerPhone = $state('');
+  let cardNumber = $state('');
+  let cardExpiry = $state('');
+  let cardCvc = $state('');
+  let acceptedTerms = $state(false);
+
+  const formatCurrency = (value: number) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+
+  const confirmationCode = () =>
+    `PLX-${data.car.id}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 </script>
 
 <svelte:head>
-  <title>Car Rental Checkout</title>
-  <meta name="description" content="Car rental checkout page" />
+  <title>Payment · {carModel}</title>
+  <meta
+    name="description"
+    content={`Review the payment details for ${carModel}, confirm the total, and finish your booking.`}
+  />
 </svelte:head>
 
 <!-- Correcttion was made -->
@@ -469,7 +484,7 @@
           
           <div class="mt-6">
             <button 
-              on:click={handleSubmit}
+              onclick={handleSubmit}
               class="w-auto px-6 py-3 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               Rent Now

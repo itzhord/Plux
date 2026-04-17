@@ -1,95 +1,68 @@
-<script>
-	import { onMount } from 'svelte';
+<script lang="ts">
 	import { page } from '$app/state';
+	import { Button } from '$lib/components/ui/button/index.js';
+	import { CarFront, Headphones, House, HandCoins, PhoneCall, Files } from '@lucide/svelte';
 
-	import { Headphones, House, HandCoins, PhoneCall, Files } from '@lucide/svelte';
-
-	
-	// Determine active page based on current route
 	const currentPath = $derived(page.url.pathname);
 
-	const NavItems = [
+	const navItems = [
 		{ name: 'Home', path: '/', Icon: House },
-		{ name: 'Rent Now', path: '/rents', Icon: HandCoins },
+		{ name: 'Fleet', path: '/rents', Icon: HandCoins },
 		{ name: 'Support', path: '/support', Icon: Headphones },
 		{ name: 'Contact', path: '/contact', Icon: PhoneCall },
-		{ name: 'About', path: '/about', Icon: Files },
+		{ name: 'About', path: '/about', Icon: Files }
 	];
 </script>
 
+<nav class="sticky top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
+	<div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+		<a href="/" class="group flex items-center gap-3">
+			<div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-500/25 transition group-hover:scale-105">
+				<CarFront class="h-5 w-5" />
+			</div>
+			<div>
+				<p class="text-lg font-semibold tracking-tight text-white">Plux</p>
+				<p class="text-xs text-slate-400">Premium car rentals</p>
+			</div>
+		</a>
 
-<!-- Navigation Bar -->
-<nav class="flex items-center justify-between px-4 py-3 md:px-5 lg:px-[8rem] bg-none">
-	<div class="flex items-center">
-		<div class="flex items-center">
-			<span class="ml-2 text-lg font-bold text-white md:text-xl">Pait</span>
+		<div class="hidden items-center gap-2 lg:flex">
+			{#each navItems as item}
+				<a
+					href={item.path}
+					class={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+						currentPath === item.path
+							? 'bg-white text-slate-950 shadow-sm'
+							: 'text-slate-300 hover:bg-white/5 hover:text-white'
+					}`}
+				>
+					<item.Icon class="h-4 w-4" />
+					{item.name}
+				</a>
+			{/each}
+		</div>
+
+		<div class="hidden items-center gap-3 sm:flex">
+			<Button href="/rents" variant="secondary">Browse fleet</Button>
+			<Button href="/contact">Book support</Button>
 		</div>
 	</div>
 
-	<!-- Desktop Menu with SvelteKit active states -->
-	<div
-		class="hidden items-center rounded-xl border-4 border-gray-500 bg-gray-100 px-2 py-2 backdrop-blur-lg md:flex lg:space-x-6 lg:px-8"
-	>
-		{#each NavItems as item}
-			<a
-				href={item.path}
-				class="rounded-lg px-3 py-2 transition-colors duration-200 {currentPath === item.path
-					? 'bg-gray-300'
-					: 'hover:bg-gray-300'}"
-			>
-				{item.name}
-			</a>
-		{/each}
-	</div>
-
-	<div class="flex items-center space-x-4">
-		<!-- svelte-ignore a11y_consider_explicit_label -->
-		<!-- <button class="hidden md:block">
-			<lord-icon
-				src="https://cdn.lordicon.com/fkdzyfle.json"
-				trigger="hover"
-				colors="primary:#ffffff,secondary:#ffffff"
-				style="size:35px"
-			>
-			</lord-icon>
-		</button> -->
-		<!-- svelte-ignore a11y_consider_explicit_label -->
-		<!-- <button class="hidden md:block">
-			<lord-icon
-				src="https://cdn.lordicon.com/vspbqszr.json"
-				trigger="hover"
-				colors="primary:#ffffff,secondary:#ffffff"
-				style="size:35px"
-			>
-			</lord-icon>
-		</button> -->
-
-		
-	</div>
-
-	<!-- Mobile Menu -->
-	<div
-	class="md:hidden items-center mx-auto flex justify-center fixed bottom-1 rounded-xl border-4 border-gray-500 bg-gray-100 px-2 py-2 space-x-6"
->
-	{#each NavItems as item (item.path)}
-		<div class="relative group">
-			<a
-				href={item.path}
-				class="rounded-lg px-3 py-2 transition-colors duration-200 flex flex-col items-center justify-center {currentPath === item.path
-					? 'bg-gray-300'
-					: 'hover:bg-gray-300'}"
-			>
-				<item.Icon class="h-6 w-6" />
-			</a>
-
-			<!-- Tooltip -->
-			<span
-				class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-			>
-				{item.name}
-			</span>
+	<div class="border-t border-white/10 lg:hidden">
+		<div class="mx-auto grid max-w-7xl grid-cols-5 gap-1 px-2 py-2 sm:px-4">
+			{#each navItems as item}
+				<a
+					href={item.path}
+					class={`flex flex-col items-center justify-center rounded-2xl px-2 py-2 text-xs font-medium transition ${
+						currentPath === item.path
+							? 'bg-white text-slate-950'
+							: 'text-slate-300 hover:bg-white/5 hover:text-white'
+					}`}
+				>
+					<item.Icon class="h-5 w-5" />
+					<span class="mt-1">{item.name}</span>
+				</a>
+			{/each}
 		</div>
-	{/each}
-</div>
-
+	</div>
 </nav>

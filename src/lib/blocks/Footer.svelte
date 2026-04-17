@@ -1,125 +1,56 @@
-<script>
-    import { onMount } from 'svelte';
-    
-    let isMobile = false;
-    
-    // Function to check if screen is mobile size
-    const checkMobile = () => {
-      isMobile = window.innerWidth < 768;
-    };
-    
-    onMount(() => {
-      checkMobile();
-      window.addEventListener('resize', checkMobile);
-      
-      return () => {
-        window.removeEventListener('resize', checkMobile);
-      };
-    });
-  </script>
-  
-  <footer class=" border-gray-200 py-8 mt-12 bg-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      {#if isMobile}
-        <!-- Mobile Footer Layout -->
-        <div class="flex flex-col space-y-8">
-          <div class="flex flex-col">
-            <h2 class="text-blue-600 font-bold text-xl mb-2">PIAT</h2>
-            <p class="text-sm text-gray-500">Our vision is to provide convenience and help increase your sales business.</p>
-          </div>
-          
-          <div class="grid grid-cols-2 gap-8">
-            <div>
-              <h3 class="font-semibold mb-4">About</h3>
-              <ul class="space-y-3">
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">How it works</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Featured</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Partnership</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Business Relation</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 class="font-semibold mb-4">Socials</h3>
-              <ul class="space-y-3">
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Discord</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Instagram</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Twitter</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Facebook</a></li>
-              </ul>
-            </div>
-          </div>
-          
-          <div>
-            <h3 class="font-semibold mb-4">Community</h3>
-            <ul class="space-y-3">
-              <li><a href="#" class="text-gray-500 hover:text-blue-600">Events</a></li>
-              <li><a href="#" class="text-gray-500 hover:text-blue-600">Blog</a></li>
-              <li><a href="#" class="text-gray-500 hover:text-blue-600">Podcast</a></li>
-              <li><a href="#" class="text-gray-500 hover:text-blue-600">Invite a friend</a></li>
-            </ul>
-          </div>
-          
-          <div class="pt-4">
-            <div class="flex justify-between text-xs text-gray-500">
-              <p>©2023 PIAT. All rights reserved</p>
-              <div class="flex space-x-4">
-                <a href="#" class="hover:text-blue-600">Privacy & Policy</a>
-                <a href="#" class="hover:text-blue-600">Terms & Condition</a>
-              </div>
-            </div>
-          </div>
+<footer class="border-t border-slate-800 bg-slate-950 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr]">
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight">Plux</h2>
+          <p class="mt-2 max-w-md text-sm leading-6 text-slate-400">
+            A modern car rental experience built for clarity, trust, and faster booking.
+          </p>
         </div>
-      {:else}
-        <!-- Desktop Footer Layout -->
-        <div class="flex flex-col space-y-8">
-          <div class="flex justify-between">
-            <div class="w-1/4">
-              <h2 class="text-blue-600 font-bold text-xl mb-2">PIAT</h2>
-              <p class="text-sm text-gray-500">Our vision is to provide convenience and help increase your sales business.</p>
-            </div>
-            
-            <div>
-              <h3 class="font-semibold mb-4">About</h3>
-              <ul class="space-y-3">
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">How it works</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Featured</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Partnership</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Business Relation</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 class="font-semibold mb-4">Community</h3>
-              <ul class="space-y-3">
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Events</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Blog</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Podcast</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Invite a friend</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h3 class="font-semibold mb-4">Socials</h3>
-              <ul class="space-y-3">
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Discord</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Instagram</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Twitter</a></li>
-                <li><a href="#" class="text-gray-500 hover:text-blue-600">Facebook</a></li>
-              </ul>
-            </div>
-          </div>
-          
-          <div class=" border-gray-100 pt-4">
-            <div class="flex justify-between text-xs text-gray-500">
-              <p>©2023 PIAT. All rights reserved</p>
-              <div class="flex space-x-4">
-                <a href="#" class="hover:text-blue-600">Privacy & Policy</a>
-                <a href="#" class="hover:text-blue-600">Terms & Condition</a>
-              </div>
-            </div>
-          </div>
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+          Premium fleet · Flexible support · Cleaner checkout
         </div>
-      {/if}
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Explore</h3>
+        <ul class="mt-4 space-y-3 text-sm text-slate-300">
+          <li><a href="/" class="transition hover:text-white">Home</a></li>
+          <li><a href="/rents" class="transition hover:text-white">Browse cars</a></li>
+          <li><a href="/about" class="transition hover:text-white">About</a></li>
+          <li><a href="/contact" class="transition hover:text-white">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Support</h3>
+        <ul class="mt-4 space-y-3 text-sm text-slate-300">
+          <li><a href="/support" class="transition hover:text-white">Help center</a></li>
+          <li><a href="/payment" class="transition hover:text-white">Payment</a></li>
+          <li><a href="/support" class="transition hover:text-white">Rental policies</a></li>
+          <li><a href="/contact" class="transition hover:text-white">Business rentals</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Legal</h3>
+        <ul class="mt-4 space-y-3 text-sm text-slate-300">
+          <li><a href="/privacy" class="transition hover:text-white">Privacy policy</a></li>
+          <li><a href="/terms" class="transition hover:text-white">Terms</a></li>
+          <li><a href="/privacy" class="transition hover:text-white">Cookie policy</a></li>
+          <li><a href="/accessibility" class="transition hover:text-white">Accessibility</a></li>
+        </ul>
+      </div>
     </div>
-  </footer>
+
+    <div class="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+      <p>© 2026 Plux. All rights reserved.</p>
+      <div class="flex flex-wrap gap-4">
+        <a href="/contact" class="transition hover:text-white">Support</a>
+        <a href="/about" class="transition hover:text-white">About</a>
+        <a href="/rents" class="transition hover:text-white">Fleet</a>
+      </div>
+    </div>
+  </div>
+</footer>

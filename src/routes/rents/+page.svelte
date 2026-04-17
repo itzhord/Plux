@@ -32,7 +32,7 @@
   ];
   
   // Mock data for cars
-  let cars = [
+  let cars = $state([
     {
       id: 1,
       name: 'Koenigsegg',
@@ -132,14 +132,14 @@
       price: 74.00,
       originalPrice: null
     }
-  ];
+  ]);
   
   // State for active tab
   let activeTab = 'pickup';
   let screenWidth = 1024; // Default to desktop view
   
   // State for viewport
-  let isMobile = false;
+  let isMobile = $state(false);
   
   // Range slider value
   let priceRange = 800;
@@ -196,7 +196,7 @@ let { data }: { data: PageData } = $props();
                     <p class="text-xs text-gray-500">{car.type}</p>
                   </div>
                   <button 
-                    on:click={() => toggleFavorite(car.id)}
+                    onclick={() => toggleFavorite(car.id)}
                     class="w-6 h-6 flex items-center justify-center"
                   >
                     {#if car.favorite}
@@ -240,7 +240,7 @@ let { data }: { data: PageData } = $props();
                     {/if}
                   </div>
                   
-                  <a href="/rentnow/{car.id}" class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
+                  <a href={`/rentnow/${car.id}`} class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
                     Rent Now
                   </a >
                 </div>
