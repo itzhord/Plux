@@ -1,217 +1,108 @@
 <script lang="ts">
-    import type { PageData } from './$types';
-    import Car from '$lib/assets/Dc2.svg'
-    import R1 from '$lib/assets/rent1.svg'
-    import R2 from '$lib/assets/rent2.svg'
-    import R3 from '$lib/assets/rent3.svg'
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { ArrowRight, BadgeCheck, CalendarClock, CarFront, ShieldCheck, Star } from '@lucide/svelte';
 
-    // 
-    import Avatar1 from '$lib/assets/profile1.svg'
-    import Avatar2 from '$lib/assets/profile2.svg'
-	import Cars from '$lib/blocks/Cars.svelte';
+  const steps = [
+    'Browse the fleet and pick the right car for the trip.',
+    'Open the car page to review pricing, protection, and pickup details.',
+    'Confirm the booking in one place without bouncing to a second payment page.'
+  ];
 
-
-
-     // Car data
-     const car = {
-      name: "Nissan GT - R",
-      rating: 4.8,
-      reviews: 482,
-      description: "NISMO has become the embodiment of Nissan's outstanding performance, inspired by the most unforgiving proving ground, the \"race track\".",
-      type: "Sport",
-      steering: "Manual",
-      capacity: "2 Person",
-      gasoline: "70L",
-      price: "$80.00",
-      period: "/ day",
-      images: {
-        main: Car,
-        thumbnails: [
-          R1,
-          R2,
-          R3
-        ]
-      },
-      userReviews: [
-        {
-          name: "Alex Stanton",
-          image: Avatar1,
-          username: "@alex_stanton",
-          date: "21 July 2022",
-          rating: 4.5,
-          comment: "We rented this car for a week and it was amazing! From the BMW M4 I had, I moved to the technical ability of this car. Good engine for a sport design car with a decent price."
-        },
-        {
-          name: "Skylar Dias",
-          image: Avatar2,
-          username: "@dias_s",
-          date: "20 July 2022",
-          rating: 4.5,
-          comment: "We are greatly helped by the existence of the FDB672 Application. I have tried several apps and only this app actually works! The process is also easy, it's more economical and practical than others."
-        }
-      ]
-    };
-  
-    // Star rating component
-    const StarRating = (rating: number) => {
-      const fullStars = Math.floor(rating);
-      const halfStar = rating % 1 >= 0.5;
-      const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-      
-      return {
-        full: Array(fullStars).fill('★'),
-        half: halfStar ? ['★'] : [],
-        empty: Array(emptyStars).fill('☆')
-      };
-    };
-
-    let { data }: { data: PageData } = $props();
+  const highlights = [
+    'Pricing and policy information are visible before confirmation.',
+    'The checkout page is optimized for mobile first.',
+    'Trust cues appear next to the booking action, not hidden in the footer.'
+  ];
 </script>
 
 <svelte:head>
-  <title>Rentnow</title>
-  <meta name="description" content="Car rental checkout page" />
+  <title>Choose a Car · Plux</title>
+  <meta
+    name="description"
+    content="Choose a car first, then continue into the full booking experience with transparent pricing and pickup details."
+  />
 </svelte:head>
 
-<main class="bg-gray-100 py-8  ">
-    <!-- Add a container div with centering classes -->
-    <div class=" p-4 md:p-6 rounded-lg  w-full lg:px-8 lg:max-w-[70vw] mx-auto">
-        <div class="flex flex-col md:flex-row gap-6">
-          <!-- Left section: Car images and info -->
-          <div class="w-full md:w-1/2 ">
-            <div class="bg-blue-600 rounded-lg p-4 mb-4">
-              <h2 class="text-lg md:text-xl lg:text-3xl font-bold text-white">Sports car with the best design and acceleration</h2>
-              <p class="text-sm text-white mt-2">Safety and comfort while driving a beautiful and elegant car</p>
-             <!-- Main image -->
-             <div class="relative mt-4">
-              <img src={car.images.main} alt={car.name} class=" h-48 md:h-64 object-contain rounded-lg" />
-            </div>
-            
-            </div>
-            
-            <!-- Thumbnail images -->
-            <div class="grid grid-cols-3 gap-2">
-              {#each car.images.thumbnails as thumbnail, i}
-                <div class="rounded-lg overflow-hidden">
-                  <img src={thumbnail} alt={`${car.name} view ${i+1}`} class="w-full h-30 md:h-20 object-cover" />
-                </div>
-              {/each}
-            </div>
-           
-          
-          </div>
-          
-          <!-- Right section: Car details -->
-          <div class="w-full md:w-1/2 bg-white p-7 rounded-3xl">
-            <!-- Car title and rating -->
-            <div class="mb-4">
-              <h1 class="text-xl md:text-2xl lg:text-3xl font-bold">{car.name}</h1>
-              <div class="flex items-center mt-1">
-                <div class="flex text-yellow-400">
-                  {#each StarRating(car.rating).full as _}
-                    <span>★</span>
-                  {/each}
-                  {#each StarRating(car.rating).half as _}
-                    <span>★</span>
-                  {/each}
-                  {#each StarRating(car.rating).empty as _}
-                    <span class="text-gray-300">☆</span>
-                  {/each}
-                </div>
-                <span class="text-sm text-gray-500 ml-2">{car.reviews} reviews</span>
-              </div>
-            </div>
-            
-            <!-- Car description -->
-            <p class="text-sm lg:text-lg
-             text-gray-600 mb-6">{car.description}</p>
-            
-            <!-- Car specs -->
-            <div class="grid grid-cols-2 gap-4 mb-6">
-              <div class="flex flex-col">
-                <span class="text-sm lg:text-xl text-gray-500">Type Car</span>
-                <span class="lg:text-xl font-medium">{car.type}</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="text-sm lg:text-xl text-gray-500">Steering</span>
-                <span class="lg:text-xl font-medium">{car.steering}</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="text-sm lg:text-xl text-gray-500">Capacity</span>
-                <span class="lg:text-xl font-medium">{car.capacity}</span>
-              </div>
-              <div class="flex flex-col">
-                <span class="text-sm lg:text-xl text-gray-500">Gasoline</span>
-                <span class="lg:text-xl font-medium">{car.gasoline}</span>
-              </div>
-            </div>
-            
-            <!-- Price and CTA -->
-            <div class="mt-auto p-4">
-              <div class="flex justify-between">
-                <div class="">
-                  <span class="text-xl md:text-2xl -mt-2 font-bold">{car.price}</span>
-                  <span class="text-gray-500">{car.period}</span>
-                </div>
-                <button class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg">
-                  Rent Now
-                </button>
-              </div>
-            </div>
+<main class="bg-slate-950 text-white">
+  <section class="relative overflow-hidden border-b border-white/10">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,_rgba(251,191,36,0.16),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(56,189,248,0.14),_transparent_30%)]"></div>
+    <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+      <div class="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div class="space-y-6">
+          <span class="inline-flex rounded-full border border-amber-300/20 bg-amber-300/10 px-4 py-1 text-sm text-amber-200">
+            Booking entry point
+          </span>
+          <h1 class="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            Pick a car first, then book without friction.
+          </h1>
+          <p class="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            The checkout now lives on the car detail page. This route exists to explain the flow and push users toward the fleet as quickly as possible.
+          </p>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <Button href="/rents">
+              Browse fleet
+              <ArrowRight class="h-4 w-4" />
+            </Button>
+            <Button href="/support" variant="secondary">Read support answers</Button>
           </div>
         </div>
 
-        <!-- Reviews section -->
-        <section class="mt-6 bg-white  rounded-lg p-10 shadow-sm">
-          <div class="flex items-center space-x-3">
-            <h3 class="font-bold lg:text-2xl">Reviews</h3>
-            <span class="text-sm bg-blue-600 text-white px-2 py-1 rounded-lg">13</span>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <CarFront class="h-5 w-5 text-amber-300" />
+            <h2 class="mt-4 text-lg font-semibold">Browse first</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-300">See the fleet, compare class, and choose the right car for the trip.</p>
           </div>
-          
-          <!-- User reviews -->
-          <section class="mt-6 space-y-4">
-            {#each car.userReviews as review}
-              <div class="flex md:flex-row flex-col gap-4 p-4 rounded-lg ">
-                <img src={review.image} alt="" class="-mt-10">
-                <div class=" pb-4">
-                  <div class="flex justify-between items-start">
-                    <div class="flex items-center">
-                      <div>
-                        <p class="font-medium">{review.name}</p>
-                        <p class="text-xs text-gray-500">{review.username}</p>
-                      </div>
-                    </div>
-                    <div>
-                      <p class="text-xs text-gray-500">{review.date}</p>
-                            <!-- Review stars -->
-                        <div class="flex text-yellow-400 mt-">
-                          {#each StarRating(review.rating).full as _}
-                            <span>★</span>
-                          {/each}
-                          {#each StarRating(review.rating).half as _}
-                            <span>★</span>
-                          {/each}
-                          {#each StarRating(review.rating).empty as _}
-                            <span class="text-gray-300">☆</span>
-                          {/each}
-                        </div>
-                    </div>
-                  </div>
-                  
-                 
-                  
-                  <p class="text-sm mt-2">{review.comment}</p>
-                </div>
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <CalendarClock class="h-5 w-5 text-amber-300" />
+            <h2 class="mt-4 text-lg font-semibold">Choose dates</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-300">The car page handles pickup, drop-off, extras, and payment in one place.</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <ShieldCheck class="h-5 w-5 text-amber-300" />
+            <h2 class="mt-4 text-lg font-semibold">Trust visible</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-300">Insurance, cancellation, and support cues stay near the booking action.</p>
+          </div>
+          <div class="rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
+            <Star class="h-5 w-5 text-amber-300" />
+            <h2 class="mt-4 text-lg font-semibold">Premium feel</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-300">The whole flow is paced more like a premium product than a form stack.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-nav-scheme="light" class="bg-[#f2ebe2] text-slate-950">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+        <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <p class="text-sm font-semibold uppercase tracking-[0.22em] text-amber-700">How it flows</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">The checkout path is now shorter and clearer.</h2>
+          <div class="mt-6 space-y-3">
+            {#each steps as step, index}
+              <div class="flex items-start gap-4 rounded-2xl bg-slate-50 p-4">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-950 text-sm font-semibold text-white">0{index + 1}</div>
+                <p class="text-sm leading-6 text-slate-600">{step}</p>
               </div>
             {/each}
-          </section>
-          
-          <button class="w-full mt-4 text-center text-sm text-blue-500">Show All</button>
-        </section>
+          </div>
+        </div>
+
+        <div class="rounded-[2rem] bg-slate-950 p-6 text-white shadow-lg">
+          <BadgeCheck class="h-5 w-5 text-amber-300" />
+          <h2 class="mt-4 text-3xl font-semibold tracking-tight">Why this route still matters</h2>
+          <div class="mt-6 space-y-3">
+            {#each highlights as item}
+              <div class="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                <ShieldCheck class="mt-0.5 h-4 w-4 text-amber-300" />
+                <p class="text-sm leading-6 text-slate-300">{item}</p>
+              </div>
+            {/each}
+          </div>
+          <Button href="/rents" class="mt-6 w-full">Start with the fleet</Button>
+        </div>
       </div>
-
-      <Cars />
-  </main>  
-
-
-  
+    </div>
+  </section>
+</main>

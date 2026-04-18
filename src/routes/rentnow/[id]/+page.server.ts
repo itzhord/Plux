@@ -6,11 +6,7 @@ import {
   type Car
 } from '$lib/carStore.svelte';
 
-const allCars: Car[] = [
-  ...initialPopularCars,
-  ...initialRecommendedCars,
-  ...initialMgCars
-];
+const allCars: Car[] = [...initialPopularCars, ...initialRecommendedCars, ...initialMgCars];
 
 const addOnCatalog = {
 	protection: { label: 'Full protection', pricePerDay: 18 },
@@ -22,26 +18,26 @@ export const load = async ({ params }: { params: { id: string } }) => {
   const carId = Number.parseInt(params.id, 10);
 
   if (!Number.isFinite(carId)) {
-    error(404, 'Car not found');
+    throw error(404, 'Car not found');
   }
 
   const car = allCars.find((item) => item.id === carId);
 
   if (!car) {
-    error(404, 'Car not found');
+    throw error(404, 'Car not found');
   }
 
   const relatedCars = allCars
     .filter((item) => item.id !== car.id && item.type === car.type)
     .slice(0, 3);
 
-  const fallbackCars = relatedCars.length
-    ? relatedCars
-    : allCars.filter((item) => item.id !== car.id).slice(0, 3);
+  const fallbackCars = relatedCars.length ? relatedCars : allCars.filter((item) => item.id !== car.id).slice(0, 3);
 
   const pickupDate = new Date();
   const dropoffDate = new Date();
   dropoffDate.setDate(dropoffDate.getDate() + 1);
+
+  const serviceFee = Math.max(18, Math.round(car.price * 0.12));
 
   return {
     car,
@@ -55,6 +51,12 @@ export const load = async ({ params }: { params: { id: string } }) => {
       pickupTime: '10:00',
       dropoffTime: '10:00',
       extras: [] as string[]
+    },
+    pricing: {
+      baseTotal: car.price,
+      addOnTotal: 0,
+      serviceFee,
+      total: car.price + serviceFee
     }
   };
 };

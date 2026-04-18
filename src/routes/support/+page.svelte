@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button/index.js';
-  import { ArrowRight, ShieldCheck, PhoneCall, CreditCard, CarFront, MapPin } from '@lucide/svelte';
+  import { ArrowRight, CreditCard, MapPin, PhoneCall, ShieldCheck, Sparkles, Users } from '@lucide/svelte';
 
   const faqItems = [
     {
@@ -16,7 +16,7 @@
     {
       question: 'Can I change or cancel my booking?',
       answer:
-        'Yes. Flexible cancellation and modification options are part of the revamp plan and will be surfaced clearly during checkout.'
+        'Yes. Flexible cancellation and modification options will be surfaced clearly during checkout and in the support center.'
     },
     {
       question: 'Is insurance included?',
@@ -62,16 +62,17 @@
   />
 </svelte:head>
 
-<main class="bg-slate-50 text-slate-900">
-  <section class="bg-slate-950 text-white">
+<main class="bg-slate-950 text-white">
+  <section class="relative overflow-hidden border-b border-white/10">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,_rgba(251,191,36,0.14),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(56,189,248,0.14),_transparent_30%)]"></div>
     <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div class="max-w-3xl space-y-6">
-        <span class="inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-1 text-sm text-slate-200">
+        <span class="inline-flex rounded-full border border-amber-300/20 bg-amber-300/10 px-4 py-1 text-sm text-amber-200">
           Help center
         </span>
         <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Answers before the ride begins.</h1>
         <p class="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
-          The support center will power FAQs, rental policies, payment guidance, and trip preparation so customers feel confident before they book.
+          The support center covers booking flow, pricing, insurance, and pickup guidance so customers feel confident before they book.
         </p>
         <div class="flex flex-col gap-3 sm:flex-row">
           <Button href="/contact">Contact support</Button>
@@ -87,43 +88,53 @@
   <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {#each helpCards as card}
-        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <article class="rounded-[1.8rem] border border-white/10 bg-white/5 p-6 shadow-sm backdrop-blur">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-200">
             <svelte:component this={card.icon} class="h-5 w-5" />
           </div>
-          <h2 class="mt-4 text-lg font-semibold text-slate-950">{card.title}</h2>
-          <p class="mt-2 text-sm leading-6 text-slate-600">{card.text}</p>
+          <h2 class="mt-4 text-lg font-semibold text-white">{card.title}</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-300">{card.text}</p>
         </article>
       {/each}
     </div>
 
     <div class="mt-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">What to expect</p>
-        <h2 class="mt-2 text-2xl font-semibold text-slate-950">A simpler support flow</h2>
-        <p class="mt-3 text-slate-600">
-          The support experience will eventually include searchable policies, location-specific FAQs, booking status guidance, and emergency help details.
-        </p>
-        <ul class="mt-6 space-y-3 text-sm text-slate-700">
-          <li class="flex items-start gap-3"><CarFront class="mt-0.5 h-4 w-4 text-blue-600" /> Car selection and feature guidance</li>
-          <li class="flex items-start gap-3"><CreditCard class="mt-0.5 h-4 w-4 text-blue-600" /> Payments, deposits, and refund support</li>
-          <li class="flex items-start gap-3"><ShieldCheck class="mt-0.5 h-4 w-4 text-blue-600" /> Insurance, cancellation, and policy clarity</li>
-          <li class="flex items-start gap-3"><PhoneCall class="mt-0.5 h-4 w-4 text-blue-600" /> 24/7 escalation for urgent booking issues</li>
+      <article class="rounded-[2rem] border border-white/10 bg-white/5 p-6 shadow-sm backdrop-blur">
+        <p class="text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">Support guide</p>
+        <h2 class="mt-2 text-2xl font-semibold text-white">Common topics we handle.</h2>
+        <ul class="mt-6 space-y-3 text-sm text-slate-300">
+          <li class="flex items-start gap-3"><Users class="mt-0.5 h-4 w-4 text-amber-300" /> Car selection and feature guidance</li>
+          <li class="flex items-start gap-3"><CreditCard class="mt-0.5 h-4 w-4 text-amber-300" /> Payments, deposits, and refund support</li>
+          <li class="flex items-start gap-3"><ShieldCheck class="mt-0.5 h-4 w-4 text-amber-300" /> Insurance, cancellation, and policy clarity</li>
+          <li class="flex items-start gap-3"><PhoneCall class="mt-0.5 h-4 w-4 text-amber-300" /> 24/7 escalation for urgent booking issues</li>
         </ul>
       </article>
 
       <div class="space-y-4">
         {#each faqItems as item}
-          <details class="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-950">
+          <details class="group rounded-[1.8rem] border border-white/10 bg-white/5 p-5 shadow-sm backdrop-blur">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-white">
               <span>{item.question}</span>
-              <span class="text-slate-400 transition group-open:rotate-45">+</span>
+              <span class="text-amber-300 transition group-open:rotate-45">+</span>
             </summary>
-            <p class="mt-4 max-w-3xl text-sm leading-6 text-slate-600">
+            <p class="mt-4 max-w-3xl text-sm leading-6 text-slate-300">
               {item.answer}
             </p>
           </details>
         {/each}
+      </div>
+    </div>
+
+    <div class="mt-10 rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(251,191,36,0.12),rgba(15,23,42,0.9))] p-6 shadow-sm backdrop-blur">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">Still need help?</p>
+          <h2 class="mt-2 text-2xl font-semibold text-white">Talk to a real person before you book.</h2>
+        </div>
+        <Button href="/contact">
+          Contact the team
+          <Sparkles class="h-4 w-4" />
+        </Button>
       </div>
     </div>
   </section>

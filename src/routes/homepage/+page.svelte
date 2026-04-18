@@ -128,7 +128,7 @@
 </section>
 
 <section class=" flex flex-col items-center justify-center bg-gray-100 p-4">
-  <a href="#" class="text-blue-600 hover:underline mb-4">HOW IT WORK</a>
+  <a href="/support" class="text-blue-600 hover:underline mb-4">HOW IT WORK</a>
   <h2 class="text-2xl font-bold text-gray-800 mb-6">Rent with following 3 working steps</h2>
   <div class="flex flex-col md:flex-row justify-center space-y-6 md:space-y-0 md:space-x-6">
     {#each steps as step}
@@ -144,10 +144,10 @@
 <section class=" bg-black px-4 py-14 text-white">
   <div class="flex flex-col md:flex-row items-center justify-between">
     <div class="ml-0 w-full md:w-1/2">
-      <img src={AudiM} alt="Car Image" class="w-full h-auto object-cover -ml-8" >
+      <img src={AudiM} alt="Audi rental car" class="w-full h-auto object-cover -ml-8" >
     </div>
     <div class="w-full md:w-1/2 p-6">
-      <a href="#" class="text-yellow-600 hover:underline mb-4 inline-block">WHY CHOOSE US</a>
+      <a href="/about" class="text-yellow-600 hover:underline mb-4 inline-block">WHY CHOOSE US</a>
       <h2 class="text-2xl font-bold text-white mb-4">We offer the best experience with our rental deals</h2>
       <ul class="space-y-2">
         {#each whyChooseUs as feature}
@@ -164,7 +164,7 @@
 
 </section>
 <section class="min-h-screen flex flex-col items-center justify-center bg-white p-4">
-  <a href="#" class="text-blue-500 hover:underline mb-4">POPULAR RENTAL DEALS</a>
+  <a href="/rents" class="text-blue-500 hover:underline mb-4">POPULAR RENTAL DEALS</a>
   <h2 class="text-3xl font-bold text-gray-800 mb-8">Most popular cars rental deals</h2>
   <div class="grid grid-cols-1 md:grid-cols-4 gap-6 w-full max-w-6xl">
     {#each carDeals as car}
@@ -199,11 +199,11 @@
     Experience the convenience of car rentals at your fingertips with our mobile app. Book, manage, and explore rental options anytime, anywhere.
   </p>
    <div class="flex space-x-4">
-      <a href="#" class="flex items-center">
-        <img src={GooglePlay} alt="App Store" class="size-32">
+      <a href="/contact" class="flex items-center">
+        <img src={GooglePlay} alt="Google Play download badge" class="size-32">
       </a>
-      <a href="#" class="flex items-center">
-        <img src={AppStore} alt="Google Play" class="w-32 h-15">
+      <a href="/contact" class="flex items-center">
+        <img src={AppStore} alt="App Store download badge" class="w-32 h-15">
       </a>
     </div>
   </section>

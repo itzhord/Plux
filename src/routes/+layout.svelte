@@ -5,14 +5,10 @@
 	let { children } = $props();
   </script>
   
-  <div class="relative min-h-screen flex flex-col">
-	<div class="top-0 sticky z-50 w-full">
-	  <Nav />
-	</div>
-	<div class="flex-grow flex flex-col">
+  <div class="flex min-h-dvh flex-col">
+	<Nav />
+	<main class="flex-1">
 	  {@render children()}
-	</div>
-	<div class="top-0  w-full">
+	</main>
 	<Footer />
-	</div>
   </div>

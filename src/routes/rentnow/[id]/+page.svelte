@@ -1,76 +1,50 @@
 <script lang="ts">
-  import { page } from '$app/state';
-  import { allCars } from '$lib/carStore.svelte';
   import { Button } from '$lib/components/ui/button/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
-  import Avatar1 from '$lib/assets/profile1.svg';
-  import Avatar2 from '$lib/assets/profile2.svg';
-  import Cars from '$lib/blocks/Cars.svelte';
-  import * as Breadcrumb from "$lib/components/ui/breadcrumb/index.js";
   import {
     ArrowRight,
     BadgeCheck,
     CalendarClock,
     CarFront,
-    Clock3,
+    CreditCard,
     Fuel,
     MapPin,
     ShieldCheck,
     Star,
-    Users
+    Users,
+    Wallet
   } from '@lucide/svelte';
 
   let { data }: { data: any } = $props();
 
-  let carId = $derived(parseInt(page.params.id, 10));
-  let car = $derived(
-    isNaN(carId) ? allCars.flat()[0] : allCars.flat().find(c => c.id === carId) ?? allCars.flat()[0]
-  );
+  const pickupLocations = ['Lagos Airport', 'Lagos Mainland', 'Abuja CBD', 'Port Harcourt GRA'];
 
-    // Star rating component
-    function StarRating(rating: number) {
-      const fullStars = Math.floor(rating);
-      const halfStar = rating % 1 >= 0.5;
-      const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-    
-      return {
-        full: Array(fullStars).fill('★'),
-        half: halfStar ? ['★'] : [],
-        empty: Array(emptyStars).fill('☆')
-      };
-    }
-    let screenWidth = 1024; // Default to desktop view
+  const addOns = (Object.entries(data.addOnCatalog) as Array<
+    [keyof typeof data.addOnCatalog, { label: string; pricePerDay: number }]
+  >).map(([id, item]) => ({
+    id,
+    label: item.label,
+    note:
+      id === 'protection'
+        ? 'Lower excess and roadside help during the trip.'
+        : id === 'driver'
+          ? 'Add a second approved driver for longer road trips.'
+          : 'We can deliver the vehicle to your hotel or office.',
+    pricePerDay: item.pricePerDay
+  })) as Array<{
+    id: string;
+    label: string;
+    note: string;
+    pricePerDay: number;
+  }>;
 
-  const addOns = [
-    {
-      id: 'protection',
-      label: 'Full protection',
-      note: 'Lower excess and roadside help during the trip.',
-      icon: ShieldCheck
-    },
-    {
-      id: 'driver',
-      label: 'Additional driver',
-      note: 'Add a second approved driver for longer road trips.',
-      icon: Users
-    },
-    {
-      id: 'delivery',
-      label: 'Hotel delivery',
-      note: 'We can deliver the vehicle to your hotel or office.',
-      icon: MapPin
-    }
-  ] as const;
-
-  const pickupLocations = [
-    'Lagos Airport',
-    'Lagos Mainland',
-    'Abuja CBD',
-    'Port Harcourt GRA'
-  ];
+  const relatedCars = data.relatedCars ?? [];
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+
+  const confirmationCode = () =>
+    `PLX-${data.car.id}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
   let pickupLocation = $state(data.booking.pickupLocation);
   let dropoffLocation = $state(data.booking.dropoffLocation);
@@ -79,11 +53,18 @@
   let pickupTime = $state(data.booking.pickupTime);
   let dropoffTime = $state(data.booking.dropoffTime);
   let selectedExtras = $state<string[]>([...data.booking.extras]);
-
-  const carData = $derived.by(() => {
-    const carId = Number.parseInt(page.params.id, 10);
-    return Number.isFinite(carId) ? allCars.flat().find((item) => item.id === carId) ?? null : null;
-  });
+  let fullName = $state('');
+  let email = $state('');
+  let phone = $state('');
+  let paymentMethod = $state('card');
+  let cardNumber = $state('');
+  let cardExpiry = $state('');
+  let cardCvc = $state('');
+  let notes = $state('');
+  let termsAccepted = $state(false);
+  let confirmed = $state(false);
+  let bookingReference = $state('');
+  let formError = $state('');
 
   const rentalDays = $derived.by(() => {
     if (!pickupDate || !dropoffDate) return 1;
@@ -95,33 +76,16 @@
     return Number.isFinite(days) && days > 0 ? days : 1;
   });
 
-  const baseTotal = $derived.by(() => (carData ? carData.price * rentalDays : 0));
-  const selectedAddOnTotal = $derived.by(() =>
-    addOns.reduce((sum, addon) => {
-      if (!selectedExtras.includes(addon.id)) return sum;
+  const baseTotal = $derived.by(() => data.car.price * rentalDays);
+  const addOnTotal = $derived.by(() =>
+    addOns.reduce((total, addon) => {
+      if (!selectedExtras.includes(addon.id)) return total;
 
-      return sum + data.addOnCatalog[addon.id].pricePerDay * rentalDays;
+      return total + addon.pricePerDay * rentalDays;
     }, 0)
   );
-  const serviceFee = $derived.by(() => Math.max(18, Math.round(baseTotal * 0.12)));
-  const total = $derived.by(() => baseTotal + selectedAddOnTotal + serviceFee);
-  const paymentHref = $derived.by(() => {
-    if (!carData) return '/rents';
-
-    const params = new URLSearchParams({
-      car: String(carData.id),
-      pickupLocation,
-      dropoffLocation,
-      pickupDate,
-      dropoffDate,
-      pickupTime,
-      dropoffTime,
-      days: String(rentalDays),
-      extras: selectedExtras.join(',')
-    });
-
-    return `/payment?${params.toString()}`;
-  });
+  const serviceFee = $derived.by(() => Math.max(22, Math.round(baseTotal * 0.12)));
+  const total = $derived.by(() => baseTotal + addOnTotal + serviceFee);
 
   const highlights = [
     'Transparent totals before checkout',
@@ -130,7 +94,18 @@
     'Ready for pickup and delivery options'
   ];
 
- 
+  function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+
+    if (!termsAccepted) {
+      formError = 'Please accept the rental terms to continue.';
+      return;
+    }
+
+    formError = '';
+    confirmed = true;
+    bookingReference = confirmationCode();
+  }
 </script>
 
 <svelte:head>
@@ -142,7 +117,7 @@
 </svelte:head>
 
 <main class="bg-slate-950 text-white">
-  <section class="border-b border-white/10 bg-[radial-gradient(circle_at_top_right,_rgba(59,130,246,0.2),_transparent_30%)]">
+  <section class="border-b border-white/10 bg-[radial-gradient(circle_at_top_right,_rgba(251,191,36,0.18),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(56,189,248,0.14),_transparent_28%)]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div class="space-y-4">
@@ -154,24 +129,24 @@
             <span>{data.car.name}</span>
           </div>
           <div class="space-y-3">
-            <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-300">Booking details</p>
-            <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Select your trip, review the price, then continue to payment.</h1>
+            <p class="text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">Booking details</p>
+            <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Select your trip, review the price, then confirm.</h1>
             <p class="max-w-3xl text-base leading-7 text-slate-300 sm:text-lg">
-              The new booking flow is focused on clarity: the car, the trip dates, the protection options, and the total are all visible before payment.
+              The booking flow now keeps the car, the trip dates, the extras, and the total visible in one calm interface before payment.
             </p>
           </div>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-3 lg:w-[28rem]">
-          <div class="rounded-3xl border border-white/10 bg-white/5 p-4 text-center backdrop-blur">
+          <div class="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-center backdrop-blur">
             <div class="text-2xl font-semibold">{data.car.rating}</div>
             <p class="mt-1 text-sm text-slate-300">Average rating</p>
           </div>
-          <div class="rounded-3xl border border-white/10 bg-white/5 p-4 text-center backdrop-blur">
+          <div class="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-center backdrop-blur">
             <div class="text-2xl font-semibold">{data.car.reviews ?? 0}</div>
             <p class="mt-1 text-sm text-slate-300">Reviews</p>
           </div>
-          <div class="rounded-3xl border border-white/10 bg-white/5 p-4 text-center backdrop-blur">
+          <div class="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 text-center backdrop-blur">
             <div class="text-2xl font-semibold">{formatCurrency(data.car.price)}</div>
             <p class="mt-1 text-sm text-slate-300">Per day</p>
           </div>
@@ -180,22 +155,27 @@
     </div>
   </section>
 
-  <section class="bg-slate-50 text-slate-900">
+  <section data-nav-scheme="light" class="bg-[#f2ebe2] text-slate-950">
     <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
       <div class="space-y-8">
         <article class="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-          <div class="grid gap-6 p-6 md:grid-cols-[1.15fr_0.85fr] md:p-8">
-            <div class="rounded-[1.5rem] bg-slate-50 p-4">
-              <img
-                src={data.car.images.main}
-                alt={data.car.name}
-                class="h-72 w-full object-contain"
-              />
+          <div class="grid gap-6 p-6 xl:grid-cols-[1.08fr_0.92fr] xl:p-8">
+            <div class="space-y-4">
+              <div class="rounded-[1.5rem] bg-slate-50 p-4">
+                <img src={data.car.images.main} alt={data.car.name} class="h-72 w-full object-contain" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                {#each data.car.images.thumbnails as thumbnail, index}
+                  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                    <img src={thumbnail} alt={`${data.car.name} preview ${index + 1}`} class="h-24 w-full object-cover" />
+                  </div>
+                {/each}
+              </div>
             </div>
 
             <div class="space-y-5">
               <div class="space-y-2">
-                <div class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
+                <div class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
                   <CarFront class="h-4 w-4" />
                   {data.car.type}
                 </div>
@@ -214,55 +194,43 @@
 
               <div class="grid grid-cols-3 gap-3 text-sm">
                 <div class="rounded-2xl bg-slate-50 p-4">
-                  <Users class="h-4 w-4 text-blue-600" />
+                  <Users class="h-4 w-4 text-amber-700" />
                   <p class="mt-3 font-semibold text-slate-950">{data.car.capacity ?? '2 People'}</p>
                   <p class="text-xs text-slate-500">Capacity</p>
                 </div>
                 <div class="rounded-2xl bg-slate-50 p-4">
-                  <Clock3 class="h-4 w-4 text-blue-600" />
-                  <p class="mt-3 font-semibold text-slate-950">{data.car.transmission ?? 'Auto'}</p>
-                  <p class="text-xs text-slate-500">Transmission</p>
-                </div>
-                <div class="rounded-2xl bg-slate-50 p-4">
-                  <Fuel class="h-4 w-4 text-blue-600" />
+                  <Fuel class="h-4 w-4 text-amber-700" />
                   <p class="mt-3 font-semibold text-slate-950">{data.car.fuelCapacity ?? '—'}</p>
                   <p class="text-xs text-slate-500">Fuel</p>
                 </div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2">
-                {#each data.car.images.thumbnails as thumbnail, index}
-                  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                    <img
-                      src={thumbnail}
-                      alt={`${data.car.name} preview ${index + 1}`}
-                      class="h-24 w-full object-cover"
-                    />
-                  </div>
-                {/each}
+                <div class="rounded-2xl bg-slate-50 p-4">
+                  <ShieldCheck class="h-4 w-4 text-amber-700" />
+                  <p class="mt-3 font-semibold text-slate-950">{data.car.transmission ?? 'Auto'}</p>
+                  <p class="text-xs text-slate-500">Transmission</p>
+                </div>
               </div>
             </div>
           </div>
         </article>
 
         <div class="grid gap-4 md:grid-cols-2">
-          <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div class="flex items-center gap-2 text-blue-600">
+          <article class="rounded-[1.8rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center gap-2 text-amber-700">
               <BadgeCheck class="h-5 w-5" />
               <h3 class="font-semibold text-slate-950">What is included</h3>
             </div>
             <ul class="mt-5 space-y-3 text-sm text-slate-600">
               {#each highlights as item}
                 <li class="flex items-start gap-3">
-                  <ShieldCheck class="mt-0.5 h-4 w-4 text-blue-600" />
+                  <ShieldCheck class="mt-0.5 h-4 w-4 text-amber-700" />
                   <span>{item}</span>
                 </li>
               {/each}
             </ul>
           </article>
 
-          <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div class="flex items-center gap-2 text-blue-600">
+          <article class="rounded-[1.8rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center gap-2 text-amber-700">
               <CalendarClock class="h-5 w-5" />
               <h3 class="font-semibold text-slate-950">Trip timing</h3>
             </div>
@@ -289,7 +257,7 @@
         </div>
 
         <article class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-          <div class="flex items-center gap-2 text-blue-600">
+          <div class="flex items-center gap-2 text-amber-700">
             <MapPin class="h-5 w-5" />
             <h3 class="font-semibold text-slate-950">Pickup and drop-off</h3>
           </div>
@@ -300,7 +268,7 @@
               <select
                 id="pickup-location-new"
                 bind:value={pickupLocation}
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               >
                 <option value="">Choose pickup location</option>
                 {#each pickupLocations as location}
@@ -314,7 +282,7 @@
               <select
                 id="dropoff-location-new"
                 bind:value={dropoffLocation}
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               >
                 <option value="">Choose drop-off location</option>
                 {#each pickupLocations as location}
@@ -331,370 +299,193 @@
 
           <div class="mt-5 grid gap-4 md:grid-cols-3">
             {#each addOns as addon}
-              <label class="flex cursor-pointer flex-col gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-300">
+              <label class="flex cursor-pointer flex-col gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 transition hover:border-amber-300">
                 <div class="flex items-start gap-3">
                   <input
                     bind:group={selectedExtras}
                     value={addon.id}
                     type="checkbox"
-                    class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    class="mt-1 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
                   />
                   <div>
-                    <div class="flex items-center gap-2">
-                      <addon.icon class="h-4 w-4 text-blue-600" />
-                      <span class="font-medium text-slate-950">{addon.label}</span>
-                    </div>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">{addon.note}</p>
+                    <p class="font-semibold text-slate-950">{addon.label}</p>
+                    <p class="mt-1 text-sm leading-6 text-slate-600">{addon.note}</p>
                   </div>
                 </div>
-                <p class="text-sm font-semibold text-slate-950">
-                  {formatCurrency(18)} <span class="font-normal text-slate-500">/ day</span>
-                </p>
+                <p class="text-sm font-medium text-amber-700">+ {formatCurrency(addon.pricePerDay)} / day</p>
               </label>
             {/each}
           </div>
         </article>
-      </div>
 
-      <aside class="lg:sticky lg:top-6 h-fit">
-        <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-lg">
-          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Booking summary</p>
-          <h2 class="mt-2 text-2xl font-semibold text-slate-950">Review the trip before payment</h2>
-
-          <div class="mt-6 space-y-4 rounded-3xl bg-slate-50 p-5">
-            <div class="flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Vehicle</span>
-              <span class="font-medium text-slate-950">{data.car.name}</span>
-            </div>
-            <div class="flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Pickup</span>
-              <span class="font-medium text-slate-950">{pickupLocation || 'Choose location'}</span>
-            </div>
-            <div class="flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Drop-off</span>
-              <span class="font-medium text-slate-950">{dropoffLocation || 'Choose location'}</span>
-            </div>
-            <div class="flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Duration</span>
-              <span class="font-medium text-slate-950">{rentalDays} day{rentalDays === 1 ? '' : 's'}</span>
-            </div>
-          </div>
-
-          <div class="mt-6 space-y-3 text-sm">
-            <div class="flex items-center justify-between gap-4">
-              <span class="text-slate-500">Car price</span>
-              <span class="font-medium text-slate-950">{formatCurrency(baseTotal)}</span>
-            </div>
-            <div class="flex items-center justify-between gap-4">
-              <span class="text-slate-500">Add-ons</span>
-              <span class="font-medium text-slate-950">{formatCurrency(selectedAddOnTotal)}</span>
-            </div>
-            <div class="flex items-center justify-between gap-4">
-              <span class="text-slate-500">Service fee</span>
-              <span class="font-medium text-slate-950">{formatCurrency(serviceFee)}</span>
-            </div>
-            <div class="flex items-center justify-between gap-4 border-t border-slate-200 pt-4 text-base font-semibold text-slate-950">
-              <span>Total</span>
-              <span>{formatCurrency(total)}</span>
-            </div>
-          </div>
-
-          <div class="mt-6 space-y-3 rounded-3xl border border-blue-100 bg-blue-50 p-4 text-sm text-slate-700">
-            {#each highlights as item}
-              <div class="flex items-start gap-3">
-                <ShieldCheck class="mt-0.5 h-4 w-4 text-blue-600" />
-                <span>{item}</span>
+        <article class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 class="text-xl font-semibold text-slate-950">Reviews</h3>
+          <div class="mt-5 space-y-4">
+            {#each data.car.userReviews.slice(0, 2) as review}
+              <div class="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="font-semibold text-slate-950">{review.name}</p>
+                    <p class="text-xs text-slate-500">{review.username}</p>
+                  </div>
+                  <div class="text-right text-xs text-slate-500">
+                    <p>{review.date}</p>
+                    <div class="mt-2 flex items-center gap-1 text-amber-500">
+                      <Star class="h-4 w-4 fill-current" />
+                      <span class="font-medium text-slate-900">{review.rating}</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="mt-3 text-sm leading-6 text-slate-600">{review.comment}</p>
               </div>
             {/each}
           </div>
+        </article>
 
-          <Button href={paymentHref} class="mt-6 w-full">
-            Continue to payment
+        <section class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex items-center gap-2 text-amber-700">
+            <CarFront class="h-5 w-5" />
+            <h3 class="font-semibold text-slate-950">More cars to consider</h3>
+          </div>
+          <div class="mt-5 grid gap-4 md:grid-cols-3">
+            {#each relatedCars as relatedCar}
+              <article class="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-sm font-semibold uppercase tracking-[0.16em] text-amber-700">{relatedCar.type}</p>
+                <h4 class="mt-2 font-semibold text-slate-950">{relatedCar.name}</h4>
+                <img src={relatedCar.images.main} alt={relatedCar.name} class="my-4 h-28 w-full object-contain" />
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-slate-950">{formatCurrency(relatedCar.price)} / day</span>
+                  <Button href={`/rentnow/${relatedCar.id}`} variant="outline">View</Button>
+                </div>
+              </article>
+            {/each}
+          </div>
+        </section>
+      </div>
+
+      <aside class="space-y-4 lg:sticky lg:top-28 lg:self-start">
+        <form class="rounded-[2rem] border border-white/10 bg-slate-950 p-6 text-white shadow-2xl shadow-black/30" onsubmit={handleSubmit}>
+          <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div>
+              <p class="text-sm uppercase tracking-[0.2em] text-amber-300">Booking summary</p>
+              <h2 class="mt-2 text-2xl font-semibold">{data.car.name}</h2>
+            </div>
+            <div class="rounded-2xl border border-amber-300/20 bg-amber-300/10 px-3 py-2 text-right">
+              <p class="text-xs uppercase tracking-[0.18em] text-amber-200">Total</p>
+              <p class="mt-1 text-xl font-semibold text-white">{formatCurrency(total)}</p>
+            </div>
+          </div>
+
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="full-name" class="mb-2 block text-sm font-medium text-slate-300">Full name</label>
+              <Input id="full-name" bind:value={fullName} placeholder="Your name" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+            </div>
+            <div>
+              <label for="email" class="mb-2 block text-sm font-medium text-slate-300">Email</label>
+              <Input id="email" bind:value={email} type="email" placeholder="Email address" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+            </div>
+            <div>
+              <label for="phone" class="mb-2 block text-sm font-medium text-slate-300">Phone number</label>
+              <Input id="phone" bind:value={phone} type="tel" placeholder="Phone number" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+            </div>
+            <div>
+              <label for="notes" class="mb-2 block text-sm font-medium text-slate-300">Notes</label>
+              <Input id="notes" bind:value={notes} placeholder="Pickup notes" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-[1.6rem] border border-white/10 bg-white/5 p-4">
+            <div class="flex items-center gap-2 text-amber-300">
+              <Wallet class="h-4 w-4" />
+              <p class="text-sm font-semibold uppercase tracking-[0.18em]">Payment method</p>
+            </div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-3">
+                <input bind:group={paymentMethod} type="radio" value="card" class="h-4 w-4 text-amber-400 focus:ring-amber-300" />
+                <span class="text-sm">Card</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-3">
+                <input bind:group={paymentMethod} type="radio" value="wallet" class="h-4 w-4 text-amber-400 focus:ring-amber-300" />
+                <span class="text-sm">Wallet</span>
+              </label>
+            </div>
+
+            {#if paymentMethod === 'card'}
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label for="card-number" class="mb-2 block text-sm font-medium text-slate-300">Card number</label>
+                  <Input id="card-number" bind:value={cardNumber} placeholder="1234 1234 1234 1234" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+                </div>
+                <div>
+                  <label for="card-expiry" class="mb-2 block text-sm font-medium text-slate-300">Expiry</label>
+                  <Input id="card-expiry" bind:value={cardExpiry} placeholder="MM / YY" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+                </div>
+                <div>
+                  <label for="card-cvc" class="mb-2 block text-sm font-medium text-slate-300">CVC</label>
+                  <Input id="card-cvc" bind:value={cardCvc} placeholder="123" class="border-white/10 bg-white/5 text-white placeholder:text-slate-400" />
+                </div>
+              </div>
+            {/if}
+          </div>
+
+          <div class="mt-6 rounded-[1.6rem] border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+            <div class="flex items-center justify-between gap-4">
+              <span>Rental days</span>
+              <span class="font-semibold text-white">{rentalDays}</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-4">
+              <span>Base total</span>
+              <span class="font-semibold text-white">{formatCurrency(baseTotal)}</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-4">
+              <span>Add-ons</span>
+              <span class="font-semibold text-white">{formatCurrency(addOnTotal)}</span>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-4">
+              <span>Service fee</span>
+              <span class="font-semibold text-white">{formatCurrency(serviceFee)}</span>
+            </div>
+            <div class="mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-4 text-base">
+              <span class="font-semibold text-white">Total</span>
+              <span class="font-semibold text-amber-300">{formatCurrency(total)}</span>
+            </div>
+          </div>
+
+          <label class="mt-6 flex items-start gap-3 text-sm text-slate-300">
+            <input bind:checked={termsAccepted} type="checkbox" class="mt-1 h-4 w-4 rounded border-white/20 text-amber-400 focus:ring-amber-300" />
+            <span>I accept the rental terms, cancellation rules, and payment policy.</span>
+          </label>
+
+          {#if formError}
+            <p class="mt-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">{formError}</p>
+          {/if}
+
+          <Button class="mt-6 w-full" type="submit">
+            {#if confirmed}
+              Booking confirmed
+            {:else}
+              Confirm booking
+            {/if}
             <ArrowRight class="h-4 w-4" />
           </Button>
 
-          <p class="mt-4 text-center text-xs leading-6 text-slate-500">
-            Payment details are reviewed on the next step before booking is confirmed.
-          </p>
-        </div>
+          <div class="mt-4 rounded-[1.6rem] border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
+            <div class="flex items-center gap-2 text-amber-300">
+              <CreditCard class="h-4 w-4" />
+              <span class="font-semibold uppercase tracking-[0.18em]">Secure checkout</span>
+            </div>
+            <p class="mt-2 leading-6">Your payment details are protected and the booking summary stays visible until confirmation.</p>
+          </div>
+
+          {#if confirmed}
+            <div class="mt-4 rounded-[1.6rem] border border-emerald-400/20 bg-emerald-500/10 p-4 text-sm text-emerald-100">
+              <p class="font-semibold">Booking confirmed</p>
+              <p class="mt-2 leading-6">Reference {bookingReference}. A confirmation summary should follow this booking flow once the backend is connected.</p>
+            </div>
+          {/if}
+        </form>
       </aside>
     </div>
   </section>
 </main>
-
-{#if false}
-
-<main class="bg-gray-100 py-8">
-  <div class="container max-w-[70vw] mx-auto flex justify-center">
-    <Breadcrumb.Root>
-      <Breadcrumb.List>
-       <Breadcrumb.Item>
-        <Breadcrumb.Link href="/">Home</Breadcrumb.Link>
-       </Breadcrumb.Item>
-       <Breadcrumb.Separator />
-       <Breadcrumb.Item>
-        <Breadcrumb.Link href="/rent">Rent</Breadcrumb.Link>
-       </Breadcrumb.Item>
-       <Breadcrumb.Separator />
-       <Breadcrumb.Item>
-        <Breadcrumb.Page>Car</Breadcrumb.Page>
-       </Breadcrumb.Item>
-      </Breadcrumb.List>
-     </Breadcrumb.Root>
-  </div>
-  <div class="p-4 md:p-6 rounded-lg w-full lg:px-8 lg:max-w-[70vw] mx-auto">
-    {#if car}
-      <div class="flex flex-col md:flex-row gap-6">
-        <!-- Left section: Car images and info -->
-        <div class="w-full md:w-1/2">
-          <div class="bg-blue-600 rounded-lg p-4 mb-4">
-            <h2 class="text-lg md:text-xl lg:text-3xl font-bold text-white">Sports car with the best design and acceleration</h2>
-            <p class="text-sm text-white mt-2">Safety and comfort while driving a beautiful and elegant car</p>
-            <!-- Main image -->
-            <div class="relative mt-4">
-              <img src={car.images.main} alt={car.name} class="h-48 md:h-64 object-contain rounded-lg" />
-            </div>
-          </div>
-          
-          <!-- Thumbnail images -->
-          <div class="grid grid-cols-3 gap-2">
-            {#each car.images.thumbnails as thumbnail, i}
-              <div class="rounded-lg overflow-hidden">
-                <img src={thumbnail} alt={`${car.name} view ${i+1}`} class="w-full h-30 md:h-20 object-cover" />
-              </div>
-            {/each}
-          </div>
-        </div>
-        
-        <!-- Right section: Car details -->
-        <div class="w-full md:w-1/2 bg-white p-7 rounded-3xl">
-          <!-- Car title and rating -->
-          <div class="mb-4">
-            <h1 class="text-xl md:text-2xl lg:text-3xl font-bold">{car.name}</h1>
-            <div class="flex items-center mt-1">
-              <div class="flex text-yellow-400">
-                {#each StarRating(car.rating).full as _}
-                  <span>★</span>
-                {/each}
-                {#each StarRating(car.rating).half as _}
-                  <span>★</span>
-                {/each}
-                {#each StarRating(car.rating).empty as _}
-                  <span class="text-gray-300">☆</span>
-                {/each}
-              </div>
-              <span class="text-sm text-gray-500 ml-2">{car.reviews} reviews</span>
-            </div>
-          </div>
-          
-          <!-- Car description -->
-          <p class="text-sm lg:text-lg text-gray-600 mb-6">{car.description}</p>
-          
-          <!-- Car specs -->
-          <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="flex flex-col">
-              <span class="text-sm lg:text-xl text-gray-500">Type Car</span>
-              <span class="lg:text-xl font-medium">{car.type}</span>
-            </div>
-            <div class="flex flex-col">
-              <span class="text-sm lg:text-xl text-gray-500">Steering</span>
-              <span class="lg:text-xl font-medium">{car.transmission}</span>
-            </div>
-            <div class="flex flex-col">
-              <span class="text-sm lg:text-xl text-gray-500">Capacity</span>
-              <span class="lg:text-xl font-medium">{car.capacity}</span>
-            </div>
-            <div class="flex flex-col">
-              <span class="text-sm lg:text-xl text-gray-500">Gasoline</span>
-              <span class="lg:text-xl font-medium">{car.fuelCapacity}</span>
-            </div>
-          </div>
-          
-          <!-- Price and CTA -->
-          <div class="mt-auto p-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="text-xl md:text-2xl -mt-2 font-bold">{car.price}</span>
-                <span class="text-gray-500">{car.period}</span>
-              </div>
-              <button class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg">
-                Rent Now
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-       <!-- Booking Form -->
-       <div class="grid grid-cols-1 mt-7 md:grid-cols-2 gap-4 md:gap-5 relative">
-        <!-- Pick-up Form -->
-        <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
-          <div class="flex items-center mb-6">
-            <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
-              <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
-            </div>
-            <span class="ml-2 text-sm font-medium">Pick - Up</span>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="mb-2">
-              <label for="pickup-location" class="block text-sm text-gray-500 mb-2">Locations</label>
-              <div class="relative">
-                <select id="pickup-location" class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                  <option>Select your city</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-            
-            <div class="mb-2">
-              <label for="pickup-date" class="block text-sm text-gray-500 mb-2">Date</label>
-              <div class="relative">
-                <select id="pickup-date" class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                  <option>Select your date</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-            
-            <div class="mb-2">
-              <label for="pickup-time" class="block text-sm text-gray-500 mb-2">Time</label>
-              <div class="relative">
-                <select id="pickup-time" class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                  <option>Select your time</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Swap Button with responsive positioning -->
-        {#if screenWidth >= 768}
-          <div class="absolute left-1/2 md:left-1/2 lg:left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
-            <button aria-label="Swap pickup and drop-off" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg shadow-md">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-              </svg>
-            </button>
-          </div>
-        {/if}
-        
-        <!-- Drop-off Form -->
-        <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
-          <div class="flex items-center mb-6">
-            <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
-              <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
-            </div>
-            <span class="ml-2 text-sm font-medium">Drop - Off</span>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="mb-2">
-              <label for="dropoff-location" class="block text-sm text-gray-500 mb-2">Locations</label>
-              <div class="relative">
-                <select id="dropoff-location" class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                  <option>Select your city</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-            
-            <div class="mb-2">
-              <label for="dropoff-date" class="block text-sm text-gray-500 mb-2">Date</label>
-              <div class="relative">
-                <select id="dropoff-date" class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                  <option>Select your date</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-            
-            <div class="mb-2">
-              <label for="dropoff-time" class="block text-sm text-gray-500 mb-2">Time</label>
-              <div class="relative">
-                <select id="dropoff-time" class="w-full border border-gray-200 rounded-lg p-3 pr-8 text-sm appearance-none bg-white">
-                  <option>Select your time</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Reviews section -->
-      <section class="mt-6 bg-white rounded-lg p-10 shadow-sm">
-        <div class="flex items-center space-x-3">
-          <h3 class="font-bold lg:text-2xl">Reviews</h3>
-          <span class="text-sm bg-blue-600 text-white px-2 py-1 rounded-lg">{car.userReviews.length}</span>
-        </div>
-        
-        <!-- User reviews -->
-        <section class="mt-6 space-y-4">
-          {#each car.userReviews as review}
-            <div class="flex md:flex-row flex-col gap-4 p-4 rounded-lg">
-              <img src={review.image} alt="" class="-mt-10">
-              <div class="pb-4">
-                <div class="flex justify-between items-start">
-                  <div class="flex items-center">
-                    <div>
-                      <p class="font-medium">{review.name}</p>
-                      <p class="text-xs text-gray-500">{review.username}</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p class="text-xs text-gray-500">{review.date}</p>
-                    <!-- Review stars -->
-                    <div class="flex text-yellow-400 mt-">
-                      {#each StarRating(review.rating).full as _}
-                        <span>★</span>
-                      {/each}
-                      {#each StarRating(review.rating).half as _}
-                        <span>★</span>
-                      {/each}
-                      {#each StarRating(review.rating).empty as _}
-                        <span class="text-gray-300">☆</span>
-                      {/each}
-                    </div>
-                  </div>
-                </div>
-                <p class="text-sm mt-2">{review.comment}</p>
-              </div>
-            </div>
-          {/each}
-        </section>
-        
-        <button class="w-full mt-4 text-center text-sm text-blue-500">Show All</button>
-      </section>
-    {:else}
-      <p class="text-center text-gray-500">Car not found</p>
-    {/if}
-  </div>
-
-  <Cars />
-</main>
-{/if}

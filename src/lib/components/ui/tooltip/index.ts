@@ -3,18 +3,16 @@ import Content from "./tooltip-content.svelte";
 
 const Root = TooltipPrimitive.Root;
 const Trigger = TooltipPrimitive.Trigger;
+const Provider = TooltipPrimitive.Provider;
 
 export {
 	Root,
 	Trigger,
+	Provider,
 	Content,
 	//
 	Root as Tooltip,
+	Provider as TooltipProvider,
 	Content as TooltipContent,
 	Trigger as TooltipTrigger,
 };
-
-
-	export function Provider(Provider: any) {
-			throw new Error("Function not implemented.");
-		}

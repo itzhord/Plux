@@ -38,7 +38,7 @@
 
 <svelte:window onkeydown={sidebar.handleShortcutKeydown} />
 
-<Tooltip.Provider delayDuration={0}>
+<Tooltip.TooltipProvider delayDuration={0}>
 	<div
 		style="--sidebar-width: {SIDEBAR_WIDTH}; --sidebar-width-icon: {SIDEBAR_WIDTH_ICON}; {style}"
 		class={cn(
@@ -50,4 +50,4 @@
 	>
 		{@render children?.()}
 	</div>
-</Tooltip.Provider>
+</Tooltip.TooltipProvider>

@@ -1,254 +1,167 @@
 <script lang="ts">
-  import type { PageData } from './$types';
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { Input } from '$lib/components/ui/input/index.js';
+  import { allCars } from '$lib/carStore.svelte';
+  import { ArrowRight, CarFront, Fuel, Search, ShieldCheck, Star, Users } from '@lucide/svelte';
 
-  import { onMount } from 'svelte';
+  const cars = allCars.flat().slice(0, 9);
 
-  import DC1 from '$lib/assets/Dc1.svg'
-  import DC2 from '$lib/assets/Dc2.svg'
-  import DC3 from '$lib/assets/Dc3.svg'
-  import DC4 from '$lib/assets/Dc4.svg'
-  import DC5 from '$lib/assets/Dc5.svg'
-  import DC6 from '$lib/assets/Dc6.svg'
-  import DC7 from '$lib/assets/Dc7.svg'
-  import DC8 from '$lib/assets/Dc8.svg'
-  import DC9 from '$lib/assets/Dc9.svg'
-  
-  // Mock data for car types
-  const carTypes = [
-    { type: 'Sport', count: 10 },
-    { type: 'SUV', count: 12 },
-    { type: 'MPV', count: 16 },
-    { type: 'Sedan', count: 20 },
-    { type: 'Coupe', count: 14 },
-    { type: 'Hatchback', count: 14 }
+  const stats = [
+    { value: '9 min', label: 'average booking time' },
+    { value: '21', label: 'cars in the live catalogue' },
+    { value: '4.9/5', label: 'average renter rating' }
   ];
-  
-  // Mock data for capacity
-  const capacities = [
-    { size: '2 Person', count: 10 },
-    { size: '4 Person', count: 14 },
-    { size: '6 Person', count: 12 },
-    { size: '8 or More', count: 16 }
-  ];
-  
-  // Mock data for cars
-  let cars = $state([
-    {
-      id: 1,
-      name: 'Koenigsegg',
-      type: 'Sport',
-      image: DC1,
-      favorite: true,
-      manual: true,
-      people: 2,
-      price: 99.00,
-      originalPrice: 120.00
-    },
-    {
-      id: 2,
-      name: 'Nissan GT-R',
-      type: 'Sport',
-      image: DC2,
-      favorite: false,
-      manual: false,
-      people: 2,
-      price: 80.00,
-      originalPrice: 100.00
-    },
-    {
-      id: 3,
-      name: 'Rolls-Royce',
-      type: 'Sedan',
-      image: DC3,
-      favorite: false,
-      manual: false,
-      people: 4,
-      price: 96.00,
-      originalPrice: 120.00
-    },
-    {
-      id: 4,
-      name: 'All New Rush',
-      type: 'SUV',
-      image: DC4,
-      favorite: false,
-      manual: true,
-      people: 6,
-      price: 72.00,
-      originalPrice: 80.00
-    },
-    {
-      id: 5,
-      name: 'CR-V',
-      type: 'SUV',
-      image: DC5,
-      favorite: true,
-      manual: false,
-      people: 6,
-      price: 80.00,
-      originalPrice: null
-    },
-    {
-      id: 6,
-      name: 'All New Terios',
-      type: 'SUV',
-      image: DC6,
-      favorite: false,
-      manual: false,
-      people: 6,
-      price: 74.00,
-      originalPrice: null
-    },
-    {
-      id: 7,
-      name: 'MG ZX Exclusive',
-      type: 'Hatchback',
-      image: DC7,
-      favorite: false,
-      manual: false,
-      people: 4,
-      price: 76.00,
-      originalPrice: null
-    },
-    {
-      id: 8,
-      name: 'New MG ZS',
-      type: 'SUV',
-      image: DC8,
-      favorite: false,
-      manual: false,
-      people: 6,
-      price: 80.00,
-      originalPrice: null
-    },
-    {
-      id: 9,
-      name: 'MG ZX Excite',
-      type: 'Hatchback',
-      image: DC9,
-      favorite: true,
-      manual: false,
-      people: 4,
-      price: 74.00,
-      originalPrice: null
-    }
-  ]);
-  
-  // State for active tab
-  let activeTab = 'pickup';
-  let screenWidth = 1024; // Default to desktop view
-  
-  // State for viewport
-  let isMobile = $state(false);
-  
-  // Range slider value
-  let priceRange = 800;
-  const maxPrice = 1000;
-  
-  // Toggle favorite status
-  const toggleFavorite = (carId: number) => {
-    cars.forEach(car => {
-      if (car.id === carId) {
-        car.favorite = !car.favorite;
-      }
-    });
-    cars = [...cars]; // trigger reactivity
-  };
-  
-  // Check if viewport is mobile
-  const checkMobile = () => {
-    isMobile = window.innerWidth < 768;
-  };
-  
-  onMount(() => {
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => {
-      window.removeEventListener('resize', checkMobile);
-    };
-  });
 
-let { data }: { data: PageData } = $props();
+  const filters = ['All cars', 'SUV', 'Sedan', 'Luxury', 'Sport'];
+
+  let query = '';
+
+  const formatPrice = (value: number) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 </script>
 
 <svelte:head>
-  <title>Rent</title>
-  <meta name="description" content="Car rental checkout page" />
+  <title>Browse Fleet · Plux</title>
+  <meta
+    name="description"
+    content="Browse the Plux fleet with premium cards, clear pricing, and a faster path to booking."
+  />
 </svelte:head>
 
-<main class="bg-gray-50 pb-8">
-  <div class="max-w-[1440px] mx-auto">
-    <section class="container px-4 py-6">
-      <!-- Filter Section -->
-      <section class="mb-6 md:flex md:items-start md:space-x-4 md:justify-center {isMobile ? 'hidden' : ''}">
-        <!-- Main Content Area -->
-        <div class="w-full md:w-full lg:w-4/5 max-w-6xl mx-auto">
-         
+<main class="bg-slate-950 text-white">
+  <section class="border-b border-white/10 bg-[radial-gradient(circle_at_top_right,_rgba(251,191,36,0.16),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(56,189,248,0.16),_transparent_30%)]">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+        <div class="space-y-5">
+          <span class="inline-flex rounded-full border border-amber-300/20 bg-amber-300/10 px-4 py-1 text-sm text-amber-200">
+            Fleet overview
+          </span>
+          <h1 class="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
+            Browse premium cars with less friction.
+          </h1>
+          <p class="max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
+            Compare cars by rating, capacity, transmission, and starting price. Every card pushes the user closer to a clean booking decision.
+          </p>
+        </div>
 
-          <!-- Car Grid -->
-          <div class="{isMobile ? 'hidden' : 'grid'} grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mt-6">
-            {#each cars as car}
-              <div class="bg-white rounded-lg p-3 md:p-4 shadow-sm">
-                <div class="flex justify-between items-start">
-                  <div>
-                    <h3 class="font-semibold text-sm md:text-base">{car.name}</h3>
-                    <p class="text-xs text-gray-500">{car.type}</p>
-                  </div>
-                  <button 
-                    onclick={() => toggleFavorite(car.id)}
-                    class="w-6 h-6 flex items-center justify-center"
-                  >
-                    {#if car.favorite}
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-red-500">
-                        <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
-                      </svg>
-                    {:else}
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-gray-400">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                      </svg>
-                    {/if}
-                  </button>
-                </div>
-                
-                <div class="my-3 md:my-4 flex justify-center">
-                  <img src={car.image} alt={car.name} class="h-20 md:h-28 object-contain" />
-                </div>
-                
-                <div class="flex justify-between mt-3 md:mt-4 mb-2">
-                  <div class="flex items-center text-xs text-gray-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1">
-                      <path d="M6.75 3a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75v-1.5a.75.75 0 00-.75-.75h-1.5zM11.75 3a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75v-1.5a.75.75 0 00-.75-.75h-1.5zM6.75 8a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75v-1.5a.75.75 0 00-.75-.75h-1.5zM11.75 8a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75v-1.5a.75.75 0 00-.75-.75h-1.5zM6.75 13a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75v-1.5a.75.75 0 00-.75-.75h-1.5zM11.75 13a.75.75 0 00-.75.75v1.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75v-1.5a.75.75 0 00-.75-.75h-1.5z" />
-                    </svg>
-                    {car.manual ? 'Manual' : 'Auto'}
-                  </div>
-                  
-                  <div class="flex items-center text-xs text-gray-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1">
-                      <path d="M10 9a3 3 0 100-6 3 3 0 000 6zM6 8a2 2 0 11-4 0 2 2 0 014 0zM1.49 15.326a.78.78 0 01-.358-.442 3 3 0 014.308-3.516 6.484 6.484 0 00-1.905 3.959c-.023.222-.014.442.025.654a4.97 4.97 0 01-2.07-.655zM16.44 15.98a4.97 4.97 0 002.07-.654.78.78 0 00.357-.442 3 3 0 00-4.308-3.517 6.484 6.484 0 011.907 3.96 2.32 2.32 0 01-.026.654zM18 8a2 2 0 11-4 0 2 2 0 014 0zM5.304 16.19a.844.844 0 01-.277-.71 5 5 0 019.947 0 .843.843 0 01-.277.71A6.975 6.975 0 0110 18a6.974 6.974 0 01-4.696-1.81z" />
-                    </svg>
-                    {car.people} People
-                  </div>
-                </div>
-                
-                <div class="flex justify-between items-center mt-3 md:mt-4">
-                  <div>
-                    <span class="font-semibold text-base md:text-lg">${car.price.toFixed(2)}</span>
-                    <span class="text-xs text-gray-500">/day</span>
-                    {#if car.originalPrice}
-                      <div class="text-xs text-gray-500 line-through">${car.originalPrice.toFixed(2)}</div>
-                    {/if}
-                  </div>
-                  
-                  <a href={`/rentnow/${car.id}`} class="bg-blue-600 hover:bg-blue-700 text-white px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm">
-                    Rent Now
-                  </a >
-                </div>
-              </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          {#each stats as stat}
+            <div class="rounded-[1.5rem] border border-white/10 bg-white/5 p-5 backdrop-blur">
+              <div class="text-2xl font-semibold text-white">{stat.value}</div>
+              <p class="mt-1 text-sm text-slate-300">{stat.label}</p>
+            </div>
+          {/each}
+        </div>
+      </div>
+
+      <div class="mt-8 rounded-[1.8rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
+        <div class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
+          <Input
+            bind:value={query}
+            placeholder="Search by car, type, or feature"
+            class="border-white/10 bg-white/5 text-white placeholder:text-slate-400"
+          />
+          <div class="flex flex-wrap gap-2 lg:justify-end">
+            {#each filters as filter}
+              <span class="inline-flex rounded-full border border-white/10 bg-slate-950/60 px-4 py-2 text-sm text-slate-200">
+                {filter}
+              </span>
             {/each}
           </div>
         </div>
-      </section>
-    </section>
-  </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-nav-scheme="light" class="bg-[#f2ebe2] text-slate-950">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="grid gap-8 lg:grid-cols-[1fr_0.32fr]">
+        <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {#each cars as car}
+            <article class="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_14px_40px_-28px_rgba(15,23,42,0.45)] transition hover:-translate-y-1 hover:shadow-lg">
+              <div class="relative p-5">
+                {#if car.favorited}
+                  <span class="absolute right-5 top-5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Popular</span>
+                {/if}
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">{car.type}</p>
+                    <h2 class="mt-2 text-xl font-semibold text-slate-950">{car.name}</h2>
+                  </div>
+                  <div class="flex items-center gap-1 rounded-full bg-slate-950 px-3 py-1 text-sm font-medium text-white">
+                    <Star class="h-4 w-4 fill-current" />
+                    {car.rating}
+                  </div>
+                </div>
+
+                <img src={car.images.main} alt={car.name} class="mt-6 h-40 w-full object-contain transition duration-300 group-hover:scale-[1.03]" />
+
+                <div class="mt-5 grid grid-cols-3 gap-3 text-sm text-slate-600">
+                  <div class="rounded-2xl bg-slate-50 p-3 text-center">
+                    <p class="font-semibold text-slate-950">{car.capacity ?? '2 People'}</p>
+                    <p class="mt-1 text-xs">Capacity</p>
+                  </div>
+                  <div class="rounded-2xl bg-slate-50 p-3 text-center">
+                    <p class="font-semibold text-slate-950">{car.transmission ?? 'Auto'}</p>
+                    <p class="mt-1 text-xs">Transmission</p>
+                  </div>
+                  <div class="rounded-2xl bg-slate-50 p-3 text-center">
+                    <p class="font-semibold text-slate-950">{car.fuelCapacity ?? '—'}</p>
+                    <p class="mt-1 text-xs">Fuel</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-slate-200 p-5">
+                <div class="flex items-end justify-between gap-4">
+                  <div>
+                    <p class="text-sm text-slate-500">Starting from</p>
+                    <div class="mt-1 flex items-end gap-2">
+                      <span class="text-2xl font-semibold text-slate-950">{formatPrice(car.price)}</span>
+                      <span class="pb-1 text-sm leading-none whitespace-nowrap text-slate-500">{car.period}</span>
+                    </div>
+                  </div>
+                  <Button href={`/rentnow/${car.id}`}>
+                    Rent now
+                    <ArrowRight class="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </article>
+          {/each}
+        </div>
+
+        <aside class="space-y-4 lg:sticky lg:top-28 lg:self-start">
+          <div class="rounded-[2rem] bg-slate-950 p-6 text-white shadow-lg">
+            <ShieldCheck class="h-5 w-5 text-amber-300" />
+            <h2 class="mt-4 text-xl font-semibold">Trust first</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-300">
+              Pricing, pickup guidance, and insurance options stay visible so users know what they are agreeing to before checkout.
+            </p>
+          </div>
+
+          <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">Need help choosing?</p>
+            <h3 class="mt-2 text-2xl font-semibold text-slate-950">The support team can help narrow the options.</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Ask about airport pickup, family travel, or long-distance trips if you want a recommendation instead of browsing every card.
+            </p>
+            <Button href="/contact" variant="outline" class="mt-5 w-full">Contact support</Button>
+          </div>
+
+          <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex items-center gap-3 text-amber-700">
+              <CarFront class="h-5 w-5" />
+              <h3 class="font-semibold text-slate-950">What matters most</h3>
+            </div>
+            <div class="mt-5 space-y-3 text-sm text-slate-600">
+              <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3"><Users class="h-4 w-4 text-amber-700" /> Capacity</div>
+              <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3"><Fuel class="h-4 w-4 text-amber-700" /> Fuel and efficiency</div>
+              <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3"><Star class="h-4 w-4 text-amber-700" /> Rating and reviews</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 </main>
